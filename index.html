@@ -8176,7 +8176,7 @@ function loadProductData(){
   // ถ้าไม่ตั้ง timeout ไว้ fetch ค้างได้นานเป็นนาทีหรือค้างตลอดไปโดยไม่มี error ให้ดัก ทำให้หน้าจอค้างที่ไอคอนโหลดตลอดไปไม่มีทางออก
   const xlsxAbort=new AbortController();
   const xlsxTimeout=setTimeout(()=>xlsxAbort.abort(),25000);
-  const xlsxPromise=fetch('ItemLocation_23_Aug_2026.xlsx',{signal:xlsxAbort.signal})
+  const xlsxPromise=fetch('ItemLocation_ST1_03_Dec_2026.xlsx',{signal:xlsxAbort.signal})
     .then(r=>{ clearTimeout(xlsxTimeout); if(!r.ok) throw new Error('fetch failed: '+r.status); return r.arrayBuffer(); })
     .then(buf=>{
       const wb=XLSX.read(buf,{type:'array'});
