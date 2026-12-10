@@ -5274,10 +5274,10 @@ SHR_LOADED=shrLoad().then(()=>{if(SHR.files.length)(window.requestIdleCallback?r
    Each tab keeps its own file in this browser (IndexedDB); nothing goes to the team database. */
 const IL_COLS=[['sup',/^supplier$/],['by',/^buyer$/],['dp',/^(deptno|department|dept)$/],['cn',/^class$/],['item',/^itemno$/],['name',/^(description|itemname)$/],['ls',/^lastsalesday$/],['ld',/^lastdelday$/],['pr',/^sellingprice$/],['a',/^asoh$/],['u',/^usoh$/],['oo',/^onorder$/],['it',/^intransit$/],['a28',/^avgsale28days$/],['lm',/^lastmonthsoldqty$/],['cm',/^currmonthsoldqty$/],['ly',/^lythismonthsoldqty$/],['src',/^sourcemethod$/],['ro',/^reorderway$/],['sd',/^stockday$/],['pk',/^packsize$/],['st',/^itemstatus$/],['ag',/^agingstatus$/],['os',/^orderschedule$/],['dd',/^deliveryday$/]];
 const IL_DEFS={
-  neg:{p:'neg',tab:'Negative Stock',title:'Negative Stock',sub:'· สินค้า Active ที่ USOH หรือ ASOH ติด −0.1 ลงไป — เอาไปปรับให้เหลือ 0',tilesTxt:'ติดลบ',fa:'ช่วงติดลบ',fb:'Aging Status',hideTxt:'ซ่อนรายการลดราคา (~ สต็อกร่วม)',
+  neg:{p:'neg',tab:'Negative Stock',title:'Negative Stock',sub:'· สินค้า Active ที่ USOH หรือ ASOH ติดลบ (ต่ำกว่า 0 ทุกตัว) — เอาไปปรับให้เหลือ 0',tilesTxt:'ติดลบ',fa:'ช่วงติดลบ',fb:'Aging Status',hideTxt:'ซ่อนรายการลดราคา (~ สต็อกร่วม)',
     sorts:[['val','ติดลบมากสุด (มูลค่า ฿)'],['qty','ติดลบมากสุด (จำนวน)'],['sold','ขายเดือนนี้มากสุด'],['name','ชื่อสินค้า']],
     empty:'ยังไม่มีข้อมูล Negative Stock — กด “นำเข้ารายงาน” แล้วลากไฟล์ ItemList_Layout (ตัวกรอง Stock qty < 0) มาวาง',
-    none:'ไฟล์ที่นำเข้าไม่มีสินค้า Active ที่ USOH หรือ ASOH ติด −0.1 ลงไปเลย (หรือเป็นสต็อกร่วม / Discontinued) — ตรวจว่านำเข้าไฟล์ถูกหน้า: Negative Stock ใช้ไฟล์ที่กรอง Stock < 0',
+    none:'ไฟล์ที่นำเข้าไม่มีสินค้า Active ที่ USOH หรือ ASOH ติดลบเลย (หรือเป็นสต็อกร่วม / Discontinued) — ตรวจว่านำเข้าไฟล์ถูกหน้า: Negative Stock ใช้ไฟล์ที่กรอง Stock < 0',
     bases:[['val','มูลค่า ฿'],['qty','จำนวนติดลบ'],['sold','ขายเดือนนี้']]},
   dms:{p:'dms',tab:'High Stock to DMS',title:'High Stock to DMS',sub:'· Stock ASOH สูงเทียบยอดขาย (DMS) — เลือกตัวที่ควรลดราคาเพื่อระบาย Stock',tilesTxt:'ส่วนเกิน',fa:'ระดับ',fb:'สถานะสินค้า',hideTxt:'ซ่อนรายการลดราคา (~ สต็อกร่วม)',
     sorts:[['over','ส่วนเกินมากสุด (฿)'],['cover','Stock พอขายนานสุด (วัน)'],['stock','มูลค่า Stock มากสุด (฿)'],['name','ชื่อสินค้า']],
@@ -5399,7 +5399,7 @@ function ilParse(wb,fname){
         const g=k=>m[k]!=null?r[m[k]]:'',n=k=>shrN(g(k));
         rows.push({i:no,n:String(g('name')).trim(),sp:String(g('sup')).trim(),by:String(g('by')).trim(),dp:shrNo(g('dp')).padStart(2,'0'),cn:shrNo(g('cn')),ls:ilDate(g('ls')),ld:ilDate(g('ld')),pr:n('pr')||0,a,sh,u:n('u'),oo:n('oo')||0,it:n('it')||0,a28:n('a28')||0,lm:n('lm')||0,cm:n('cm')||0,ly:n('ly')||0,src:String(g('src')).trim(),ro:String(g('ro')).trim(),sd:n('sd'),pk:n('pk'),st:String(g('st')).trim(),ag:String(g('ag')).trim(),os:String(g('os')).trim(),dd:String(g('dd')).trim()})}
       if(!rows.length)continue;
-      return{name:fname,rows,info:{asOf,store,skipped,shared,neg:rows.filter(r=>(r.a<=-0.1||r.u<=-0.1)&&/^active$/i.test(r.st)&&!r.sh).length,items:rows.length}}}}
+      return{name:fname,rows,info:{asOf,store,skipped,shared,neg:rows.filter(r=>(r.a<0||r.u<0)&&/^active$/i.test(r.st)&&!r.sh).length,items:rows.length}}}}
   return null}
 /* the team's "Negative Stock Monitor" sheet — Division · Dept no · Art Grp Sub No · Art No · Descr · Last Delday · Last Saleday · Dms · Stock (also what this page's Excel button exports) — is read by the Negative Stock page too.
    It has no price / status / buyer, so for an item that is in an ItemList_Layout already loaded here (the other page, or this page's previous file) those come from there; otherwise price 0 and status Active */
@@ -5426,7 +5426,7 @@ function ilParseMonitor(wb,fname){
       let priced=0;
       rows.forEach(r=>{const x=ref.get(r.i);if(!x)return;priced++;
         ['pr','st','by','sp','cn','sh','u','oo','it','lm','cm','ly','src','ro','sd','pk','ag','os','dd'].forEach(k=>{if(k==='u'&&r.u!=null)return;r[k]=x[k]}); /* a USOH in the file itself (this page's own export) wins */if(!r.dp&&x.dp)r.dp=x.dp;if(!r.n&&x.n)r.n=x.n});
-      return{name:fname,rows,info:{asOf:null,store:'',skipped,shared:rows.filter(r=>r.sh).length,neg:rows.filter(r=>(r.a<=-0.1||r.u<=-0.1)&&/^active$/i.test(r.st)&&!r.sh).length,items:rows.length,mon:true,priced,noPrice:rows.length-priced}}}}
+      return{name:fname,rows,info:{asOf:null,store:'',skipped,shared:rows.filter(r=>r.sh).length,neg:rows.filter(r=>(r.a<0||r.u<0)&&/^active$/i.test(r.st)&&!r.sh).length,items:rows.length,mon:true,priced,noPrice:rows.length-priced}}}}
   return null}
 /* ----- per item numbers ----- */
 function ilBuild(p){
@@ -5439,8 +5439,8 @@ function ilBuild(p){
     d.rows.forEach(r=>{
       const it={_id:p+amNum(r.i),itemNo:r.i,desc:r.n,r,shared:r.sh,a:r.a,price:r.pr,div:shrDivOfDept(r.dp),dp:r.dp,dlbl:r.dp?(r.dp+' '+(SHR_DEPT[r.dp]||'')).trim():'',cn:r.cn,by:r.by,mon,soldCM:r.cm>0||(mon&&r.ls!=null&&r.ls>=ms0)};
       if(r.by&&!buyers.has(r.by)){const c=ctFindBuyer(r.by);buyers.set(r.by,c&&c.name||'')}
-      /* Negative Stock counts BOTH sides (asked 2026-12-10): ASOH (available) and USOH (unavailable) each -0.1 or lower; na / nu = units to bring that side back to 0, nq = both */
-      it.na=r.a<=-0.1?-r.a:0;it.nu=typeof r.u==='number'&&r.u<=-0.1?-r.u:0;it.nq=it.na+it.nu;
+      /* Negative Stock counts BOTH sides (asked 2026-12-10): ASOH (available) and USOH (unavailable), ANY negative (the -0.1 floor was dropped the same day: "เอาหมด ตัวไหนที่ติดลบ"); na / nu = units to bring that side back to 0, nq = both */
+      it.na=r.a<0?-r.a:0;it.nu=typeof r.u==='number'&&r.u<0?-r.u:0;it.nq=it.na+it.nu;
       it.val=((r.a<0?-r.a:0)+(typeof r.u==='number'&&r.u<0?-r.u:0))*r.pr; /* ฿ of the negative stock (both sides) */
       const dLM=r.lm/lmDays,dCM=r.cm/elapsed,pos=[dLM,dCM].filter(x=>x>0);
       it.dLM=dLM;it.dCM=dCM;it.dms=r.a28>0?r.a28:(pos.length?pos.reduce((s,x)=>s+x,0)/pos.length:0);
@@ -5463,7 +5463,7 @@ function ilSetHi(m){const T=IL_T;m.items.forEach(it=>{const a=it.a,dead=!(it.dms
   if(!(a>0)||(!dead&&it.cover<=T)){it.hi=null;return}
   const ex=dead?a:a-T*it.dms,tier=(dead||it.cover>3*T)?'cut30':it.cover>2*T?'cut15':'watch',req=dead?null:it.dms+ex/T;
   it.hi={dead,ex,exVal:ex*it.price,stockVal:a*it.price,tier,req,up:dead?null:req/it.dms}})}
-const ilElig=(it,p)=>p==='neg'?(it.nq>0&&/^active$/i.test(it.r.st)):!!it.hi; /* Negative Stock: only Active items whose ASOH or USOH is -0.1 or lower */
+const ilElig=(it,p)=>p==='neg'?(it.nq>0&&/^active$/i.test(it.r.st)):!!it.hi; /* Negative Stock: only Active items whose ASOH or USOH is below 0 */
 const ilDisc=it=>/discontinu/i.test(it.r.st); /* Discontinued items are not monitored (hidden unless the page's box is ticked) */
 const ilNoPrice=p=>{const d=ILT[p];return!!(d&&d.info&&d.info.mon&&!d.info.priced)}; /* a Negative Stock Monitor file with no price at all (nothing found in an ItemList): no money to show, quantities only */
 const ilMoney=(p,n)=>p==='neg'&&ilNoPrice('neg')?'—':p==='neg'?(n<.5?'0 ฿':n>=1e4?'-'+(n/1e3).toFixed(1)+'k ฿':'-'+Math.round(n).toLocaleString()+' ฿'):shrBk(n); /* Negative Stock shows the money lost with its minus sign: -4,340 ฿ */
@@ -5534,7 +5534,7 @@ function ilCard(p,it){
   return`<div class="oosc lv-${lv}"><div class="oosc-h" data-open-no="${esc(it.itemNo||'')}" title="กดที่ชื่อสินค้า = เปิด Item Enquiry · กดที่รูป = ซูมรูป">${th?`<img class="nthumb" src="${esc(th)}" alt="" loading="lazy">`:'<span class="nthumb nph"></span>'}<div class="oosc-t"><b>${esc(it.desc||'—')}</b><div class="muted small">Item No. <b>${esc(it.itemNo)}</b>${it.cn?' · Class '+esc(it.cn):''}</div>${bcLine(it.itemNo)}<div class="small">${esc(it.dlbl||'ไม่ระบุแผนก')}</div></div><span class="stk-pair"><button type="button" class="btn sm stk" onclick="oosStock('${k}',0,this)">Item lookup</button><button type="button" class="btn sm stk" onclick="oosStock('${k}',1,this)">Item Enquiry</button></span></div>${bcImg(it.itemNo)}
     <div class="oosc-m">${it.div?`<span class="chip div-${it.div.toLowerCase()}">${it.div}</span>`:''}${status}${head}</div>${facts}
     ${bidBlock(it.itemNo,it.by,'')}</div>`}
-function ilSrc(p){const d=ILT[p],nd=d?d.rows.filter(r=>p==='neg'?((r.a<=-0.1||r.u<=-0.1)&&!/^active$/i.test(r.st)&&!r.sh):(/discontinu/i.test(r.st)&&!r.sh)).length:0;return d?`<span>ไฟล์: <b>${esc(d.name)}</b>${d.store?' · '+esc(d.store):''}${d.asOf?' · ข้อมูลเมื่อ '+ilD(d.asOf)+' '+String(new Date(d.asOf).getHours()).padStart(2,'0')+'.'+String(new Date(d.asOf).getMinutes()).padStart(2,'0')+' น.':''} · ${d.rows.length.toLocaleString()} รายการ${nd&&(p==='neg'||!$('#'+p+'Disc').checked)?` · ไม่นับ ${p==='neg'?'ที่ไม่ใช่ Active':'Discontinued'} ${nd.toLocaleString()}`:''}${d.info&&d.info.shared?` · สต็อกร่วม (~) ${d.info.shared.toLocaleString()}`:''}${p==='dms'?` · Stock สูง = เกิน ${IL_T} วันของยอดขายจริง`:''}</span>`:''}
+function ilSrc(p){const d=ILT[p],nd=d?d.rows.filter(r=>p==='neg'?((r.a<0||r.u<0)&&!/^active$/i.test(r.st)&&!r.sh):(/discontinu/i.test(r.st)&&!r.sh)).length:0;return d?`<span>ไฟล์: <b>${esc(d.name)}</b>${d.store?' · '+esc(d.store):''}${d.asOf?' · ข้อมูลเมื่อ '+ilD(d.asOf)+' '+String(new Date(d.asOf).getHours()).padStart(2,'0')+'.'+String(new Date(d.asOf).getMinutes()).padStart(2,'0')+' น.':''} · ${d.rows.length.toLocaleString()} รายการ${nd&&(p==='neg'||!$('#'+p+'Disc').checked)?` · ไม่นับ ${p==='neg'?'ที่ไม่ใช่ Active':'Discontinued'} ${nd.toLocaleString()}`:''}${d.info&&d.info.shared?` · สต็อกร่วม (~) ${d.info.shared.toLocaleString()}`:''}${p==='dms'?` · Stock สูง = เกิน ${IL_T} วันของยอดขายจริง`:''}</span>`:''}
 /* a horizontal bar chart instead of the row of department chips (OOS+, %Shrink, Negative Stock, High Stock to DMS): name · bar · amount and % of the total. A click on a row filters that department (the button keeps data-d) */
 /* compact: only the top 5 departments (plus the selected one) are shown, "ดูอีก N แผนก" opens the rest; the open / closed choice is remembered per chart */
 var DBAR_OPEN={};
@@ -5636,11 +5636,11 @@ async function ilReadFile(f){
     ilImp=r;ilPreview()}
   catch(e){ilImp=null;$('#ilBox').innerHTML='';$('#ilErr').textContent='อ่านไฟล์ไม่สำเร็จ: '+e.message}}
 function ilPreview(){
-  const r=ilImp,i=r.info,rows=r.rows.filter(x=>!x.sh),neg=rows.filter(x=>x.a<=-0.1&&/^active$/i.test(x.st)),val=neg.reduce((s,x)=>s+(-x.a*x.pr),0),pos=rows.filter(x=>x.a>0&&!/discontinu/i.test(x.st||'')),old=ILT[ilTabNow];
+  const r=ilImp,i=r.info,rows=r.rows.filter(x=>!x.sh),neg=rows.filter(x=>(x.a<0||x.u<0)&&/^active$/i.test(x.st)),val=neg.reduce((s,x)=>s+((x.a<0?-x.a:0)+(x.u<0?-x.u:0))*x.pr,0),pos=rows.filter(x=>x.a>0&&!/discontinu/i.test(x.st||'')),old=ILT[ilTabNow];
   $('#ilDrop').hidden=true;$('#ilGo').disabled=false;
   $('#ilBox').innerHTML=`<div class="imp-file"><b>${esc(r.name)}</b> <span class="muted small">· ${i.items.toLocaleString()} รายการ${i.store?' · '+esc(i.store):''}${i.asOf?' · ข้อมูลเมื่อ '+esc(ilD(i.asOf)):''}${i.skipped?` · ข้าม ${i.skipped} แถว`:''}</span> <button type="button" class="btn sm" id="ilChange">เลือกไฟล์อื่น</button></div>
-    <div class="imp-tiles"><div class="t-new"><b>${rows.length.toLocaleString()}</b><span>สินค้า</span></div>${ilTabNow==='dms'?`<div class="t-new"><b>${pos.length.toLocaleString()}</b><span>มี Stock มากกว่า 0</span></div><div><b>${pos.filter(x=>x.a28===0&&x.lm===0&&x.cm===0).length.toLocaleString()}</b><span>มี Stock แต่ไม่มียอดขาย</span></div>`:`<div class="t-new"><b>${neg.length.toLocaleString()}</b><span>Active ติด −0.1 ลงไป</span></div><div><b>${shrBk(val)}</b><span>มูลค่าที่ติดลบ</span></div>`}<div><b>${i.shared.toLocaleString()}</b><span>สต็อกร่วม (~)</span></div></div>
-    ${ilTabNow==='dms'&&!pos.length?`<p class="small err-text" style="margin:8px 0 0">ไฟล์นี้ไม่มีสินค้าที่มี Stock มากกว่า 0 เลย — น่าจะเป็นไฟล์ที่กรองเฉพาะ Stock ติดลบ (ใช้กับหน้า Negative Stock) หน้านี้ต้องใช้รายงาน ItemList เต็ม ไม่ต้องกรอง</p>`:''}${ilTabNow==='neg'&&!neg.length?`<p class="small err-text" style="margin:8px 0 0">ไฟล์นี้ไม่มีสินค้า Active ที่ Stock ติด −0.1 ลงไปเลย — ตรวจว่าเป็นไฟล์ที่กรอง Stock < 0 (ItemList_Layout)</p>`:''}
+    <div class="imp-tiles"><div class="t-new"><b>${rows.length.toLocaleString()}</b><span>สินค้า</span></div>${ilTabNow==='dms'?`<div class="t-new"><b>${pos.length.toLocaleString()}</b><span>มี Stock มากกว่า 0</span></div><div><b>${pos.filter(x=>x.a28===0&&x.lm===0&&x.cm===0).length.toLocaleString()}</b><span>มี Stock แต่ไม่มียอดขาย</span></div>`:`<div class="t-new"><b>${neg.length.toLocaleString()}</b><span>Active ที่ติดลบ</span></div><div><b>${shrBk(val)}</b><span>มูลค่าที่ติดลบ</span></div>`}<div><b>${i.shared.toLocaleString()}</b><span>สต็อกร่วม (~)</span></div></div>
+    ${ilTabNow==='dms'&&!pos.length?`<p class="small err-text" style="margin:8px 0 0">ไฟล์นี้ไม่มีสินค้าที่มี Stock มากกว่า 0 เลย — น่าจะเป็นไฟล์ที่กรองเฉพาะ Stock ติดลบ (ใช้กับหน้า Negative Stock) หน้านี้ต้องใช้รายงาน ItemList เต็ม ไม่ต้องกรอง</p>`:''}${ilTabNow==='neg'&&!neg.length?`<p class="small err-text" style="margin:8px 0 0">ไฟล์นี้ไม่มีสินค้า Active ที่ USOH / ASOH ติดลบเลย — ตรวจว่าเป็นไฟล์ที่กรอง Stock < 0 (ItemList_Layout)</p>`:''}
     ${i.mon?`<p class="small" style="margin:8px 0 0">ไฟล์ Negative Stock Monitor — ${i.priced.toLocaleString()} จาก ${i.items.toLocaleString()} รายการหาราคา/สถานะ/Buyer ได้จาก ItemList_Layout ที่นำเข้าไว้${i.noPrice?` · <span class="err-text">${i.noPrice.toLocaleString()} รายการไม่มีราคา → มูลค่า ฿ เป็น 0${i.priced?'':` และหน้านี้เรียงตามจำนวนติดลบ — ถ้าอยากเห็นมูลค่า ให้นำเข้า ItemList_Layout ที่หน้า High Stock to DMS ก่อน แล้วนำเข้าไฟล์นี้อีกครั้ง`}</span>`:''}</p>`:''}
     ${old?`<p class="small err-text" style="margin:8px 0 0">จะแทนที่ไฟล์เดิมของหน้านี้: ${esc(old.name)}</p>`:''}`;
   $('#ilChange').onclick=()=>{$('#ilDrop').hidden=false;$('#ilBox').innerHTML='';$('#ilGo').disabled=true;ilImp=null;$('#ilFile').click()}}
@@ -6224,7 +6224,7 @@ function ilPDFHtml(p,rows,total,photos=true){
     const dead=rows.filter(it=>it.hi.dead).length,cut=rows.filter(it=>it.hi.tier!=='watch').length;
     sum=`<span>ส่วนเกินรวม ${pdfBaht(tot)}</span><span>${rows.length.toLocaleString()} รายการ · เกิน ${T} วัน</span><span>ไม่มียอดขาย ${dead.toLocaleString()}</span><span>ควรลดราคา ${cut.toLocaleString()}</span>`+['FF','DF','NF'].map(k=>`<span>${k} ${pdfBaht(dvT[k])}</span>`).join('');
   }
-  return pdfPage({title:D.title,sub:`${p==='neg'?'สินค้า Active ที่ USOH หรือ ASOH ติด −0.1 ลงไป — ปรับให้เหลือ 0':'Stock ASOH สูงเทียบยอดขาย (DMS) — ลดราคาเพื่อระบาย'} · ${srcTxt?srcTxt+' · ':''}${flt}${p==='dms'&&$('#dmsDisc').checked?' · รวม Discontinued':''}${!$('#'+p+'Hide').checked?' · รวมสินค้าลดราคา (~)':''} · ${pdfStamp()} · ${rows.length.toLocaleString()}${rows.length<total?' จาก '+total.toLocaleString():''} รายการ`,
+  return pdfPage({title:D.title,sub:`${p==='neg'?'สินค้า Active ที่ USOH หรือ ASOH ติดลบ (ทุกตัว) — ปรับให้เหลือ 0':'Stock ASOH สูงเทียบยอดขาย (DMS) — ลดราคาเพื่อระบาย'} · ${srcTxt?srcTxt+' · ':''}${flt}${p==='dms'&&$('#dmsDisc').checked?' · รวม Discontinued':''}${!$('#'+p+'Hide').checked?' · รวมสินค้าลดราคา (~)':''} · ${pdfStamp()} · ${rows.length.toLocaleString()}${rows.length<total?' จาก '+total.toLocaleString():''} รายการ`,
     sum,cols,rows:body,fs:p==='neg'?9.5:9,
     foot:p==='dms'?`<p class="note"><b>วิธีอ่าน:</b> Stock สูง = ASOH เกิน ${T} วันของยอดขายจริง (Avg Sale 28 วัน ถ้าไม่มีใช้ค่าเฉลี่ยเดือนที่แล้ว / เดือนนี้) หรือมี Stock แต่ไม่มียอดขายเลย · ส่วนเกิน = ASOH − ${T} วัน × DMS · แนะนำ: เกิน ${2*T} วันลด 15% (Step 1) · เกิน ${3*T} วันหรือไม่มียอดขายลด 30% (Step 2)</p>`:`<p class="note"><b>วิธีใช้:</b> นับสต็อกจริง แล้วปรับ ASOH ตามช่อง “ต้องปรับ (+)” ให้เหลือ 0 · ช่อง ☐ ไว้ติ๊กเมื่อปรับแล้ว · <span class="ov">USOH</span> = สต็อกไม่พร้อมขาย · <span class="as">ASOH</span> = สต็อกพร้อมขาย · แสดงทุกตัวที่ติดลบฝั่งใดฝั่งหนึ่ง (USOH ติดลบ = “USOH +” ในช่องต้องปรับ)</p>`});
 }
@@ -6389,7 +6389,7 @@ async function saveRepAdd(){
     SHR.code.push({i:no,n:g('n'),dp:g('dp'),cn:'',cl:'',r:g('r')||'ไม่ระบุ',q:num('q')||0,c:-Math.abs(c),m:'',f:'manual'});fl.n++;
     SHR_REV++;shrBasis='';shrSave();$('#dlgRepAdd').close();renderShr();toast('เพิ่มรายการทิ้งแล้ว');return}
   const a=num('a');
-  if(RA==='neg'&&!(a!=null&&a<=-0.1))return err('Stock ต้องติดลบตั้งแต่ −0.1 ลงไป');
+  if(RA==='neg'&&!(a!=null&&a<0))return err('Stock ต้องติดลบ (ต่ำกว่า 0)');
   if(RA==='dms'&&!(a!=null&&a>0))return err('Stock ต้องมากกว่า 0');
   let d=ILT[RA];if(!d)d=ILT[RA]={name:'รายการที่เพิ่มเอง',at:new Date().toISOString(),asOf:Date.now(),store:'',info:{shared:0},rows:[]};
   d.rows.push({i:no,n:g('n'),sp:'',by:g('by').toUpperCase(),dp:g('dp'),cn:'',ls:null,ld:null,pr:num('pr')||0,a,sh:false,u:0,oo:0,it:0,a28:num('a28')||0,lm:0,cm:0,ly:0,src:'manual',ro:'',sd:null,pk:1,st:'Active',ag:'',os:'',dd:''});
