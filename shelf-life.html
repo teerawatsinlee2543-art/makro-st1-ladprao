@@ -5065,10 +5065,11 @@ async function shrExport(){
 }
 $('#shrXlsx').onclick=shrExport;
 /* "ส่งออก CSV" on every list page: the same rows as the Excel button (or the OOS+ list), as CSV in the same copy / download window the Item NBS CSV uses */
+let XLS_CAP=false; /* true while xlsToCsv captures an export: the export must then write through the page's XLSX.writeFile (ilExport's styled writer is skipped) */
 async function xlsToCsv(fn,name,pdf){
   await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
-  const ow=XLSX.writeFile,ot=toast;let cap=null;XLSX.writeFile=w=>{cap=w};toast=()=>{};
-  try{await fn()}finally{XLSX.writeFile=ow;toast=ot}
+  const ow=XLSX.writeFile,ot=toast;let cap=null;XLSX.writeFile=w=>{cap=w};toast=()=>{};XLS_CAP=true;
+  try{await fn()}finally{XLSX.writeFile=ow;toast=ot;XLS_CAP=false}
   if(!cap){ot('ไม่มีรายการให้ส่งออก');return}
   dl(`${name}_${iso(today())}.csv`,'\ufeff'+XLSX.utils.sheet_to_csv(cap.Sheets[cap.SheetNames[0]]),'text/csv;charset=utf-8',pdf)}
 $('#shrCsv').onclick=()=>xlsToCsv(shrExport,'shrink',shrPDF);
@@ -5647,18 +5648,34 @@ function runIlImport(){
   if(!ilImp)return;const p=ilTabNow;ILT[p]={name:ilImp.name,at:new Date().toISOString(),asOf:ilImp.info.asOf,store:ilImp.info.store,info:ilImp.info,rows:ilImp.rows};
   IL_REV[p]++;ilReset(p);if(ilImp.info.mon&&!ilImp.info.priced){IL_ST[p].basis='qty';IL_ST[p].autoQty=true;$('#'+p+'Sort').value='qty'}else if(IL_ST[p].autoQty){IL_ST[p].basis='val';IL_ST[p].autoQty=false;$('#'+p+'Sort').value='val'}const n=ilImp.rows.length;ilImp=null;$('#dlgIlImp').close();renderIlt(p);toast(`นำเข้า ${IL_DEFS[p].title} แล้ว ${n.toLocaleString()} รายการ`+(ilBuild(p).items.some(it=>ilElig(it,p))?'':' — แต่ยังไม่มีสินค้าที่เข้าเงื่อนไขของหน้านี้ (ดูข้อความใต้ตัวกรอง)'));
   ilSave(p).then(ok=>{if(!ok)toast('นำเข้าแล้ว แต่เบราว์เซอร์ไม่ยอมให้จำข้อมูลไว้ — ปิดหน้าแล้วต้องนำเข้าใหม่')})}
+/* xlsx-js-style (SheetJS 0.18.5 + cell colours) for the Negative Stock Excel file only. Its script replaces the global XLSX, so the page's plain XLSX is put back at once
+   and the styled one is kept here (each copy works on its own object, so neither is affected). Fails (offline / CDN blocked) -> rejects, caller writes without colours */
+let IL_XS=null;
+function ilXlsxStyle(){return IL_XS||(IL_XS=new Promise((ok,no)=>{const keep=window.XLSX,s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+  const back=()=>{const x=window.XLSX;if(keep)window.XLSX=keep;return x};
+  s.onload=()=>{const x=back();if(x&&x!==keep&&x.utils&&x.writeFile)ok(x);else{IL_XS=null;no(Error('xlsx-js-style'))}};
+  s.onerror=()=>{back();s.remove();IL_XS=null;no(Error('load xlsx-js-style'))};document.head.append(s)}))}
 async function ilExport(p){
   const m=ilBuild(p);if(p==='dms')ilSetHi(m);const rows=ilVisible(p,m);if(!rows.length)return;await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
-  if(p==='neg'){ /* laid out like the team's source report: Art Grp Sub No · Division · Dept no · Art No / Item No. · Descr · Stock (negatives in red, 2 decimals) · Dms · Last Delday · Last Saleday; header in row 1, rows in the order of the imported file (the page's filters still apply) */
-    const head=['Art Grp Sub No','Division','Dept no','Art No / Item No.','Descr','Stock','Dms','Last Delday','Last Saleday'],dt=ms=>ms==null?'':new Date(ms);
+  if(p==='neg'){ /* laid out like the team's source report: Art Grp Sub No · Division · Dept no · Art No / Item No. · Descr · Stock (negatives in red, 2 decimals) · ASOH · Dms · Last Delday · Last Saleday; header in row 1, rows in the order of the imported file (the page's filters still apply).
+       ASOH (asked 2026-12-10, the column the user added by hand after Stock) = an EMPTY blue column for the counted stock on hand: blue header, light-blue cells, a typed number shows blue with 2 decimals (the cells hold '' because SheetJS never writes empty cells, so the colour would be lost).
+       Colours need xlsx-js-style (SheetJS + cell styles), loaded only here and kept out of the page's XLSX (ilXlsxStyle); offline / blocked = the same file without colours; CSV button = plain capture as before.
+       Re-importing this file still reads Stock: shrMapHeader gives 'a' to the first matching header (Stock comes before ASOH) */
+    const head=['Art Grp Sub No','Division','Dept no','Art No / Item No.','Descr','Stock','ASOH','Dms','Last Delday','Last Saleday'],dt=ms=>ms==null?'':new Date(ms);
     const at=new Map(((ILT.neg&&ILT.neg.rows)||[]).map((r,i)=>[r,i])),ix=it=>at.has(it.r)?at.get(it.r):1e9;
     rows.sort((a,c)=>ix(a)-ix(c));
     const out=rows.map(it=>{const r=it.r,mm=ITEMCLS?ITEMCLS.get(amNum(it.itemNo)):null;
-      return[mm&&mm.s!=null&&mm.s!==''?+mm.s:'',SHR_DEPT[it.dp]||it.dlbl||'',it.dp?+it.dp:'',/^\d+$/.test(it.itemNo)?+it.itemNo:it.itemNo,it.desc,it.a,Math.round(r.a28*100)/100,dt(r.ld),dt(r.ls)]});
+      return[mm&&mm.s!=null&&mm.s!==''?+mm.s:'',SHR_DEPT[it.dp]||it.dlbl||'',it.dp?+it.dp:'',/^\d+$/.test(it.itemNo)?+it.itemNo:it.itemNo,it.desc,it.a,null,Math.round(r.a28*100)/100,dt(r.ld),dt(r.ls)]});
     const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([head,...out],{cellDates:true,dateNF:'d/m/yyyy'});
-    ws['!cols']=[13,18.5,7.5,15.7,40,8.4,7.5,11.2,11.2].map(w=>({wch:w}));
-    for(let i=2;i<=out.length+1;i++){if(ws['F'+i])ws['F'+i].z='0.00;[Red]-0.00';if(ws['G'+i])ws['G'+i].z='0.00';['H','I'].forEach(c=>{const x=ws[c+i];if(x&&x.t==='d')x.z='d/m/yyyy'})}
-    XLSX.utils.book_append_sheet(wb,ws,'Negative Stock');XLSX.writeFile(wb,'NegativeStock-'+iso(today())+'.xlsx');toast('ดาวน์โหลดรายการแล้ว');return}  const T=IL_T,base=['กลุ่ม','Item No','ชื่อสินค้า','ASOH (Stock)','Dept','Class','Buyer','Supplier','Item Status','Selling Price','USOH','On Order','In Transit','Avg Sale 28 Days','Last Month Sold','Curr Month Sold','Stock Day (ระบบ)'];
+    ws['!cols']=[13,18.5,7.5,15.7,40,8.4,9,7.5,11.2,11.2].map(w=>({wch:w}));
+    const BLUE='0070C0',bl={style:'thin',color:{rgb:'9BC2E6'}},box={top:bl,bottom:bl,left:bl,right:bl};
+    if(ws.G1)ws.G1.s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{patternType:'solid',fgColor:{rgb:BLUE}},alignment:{horizontal:'center'},border:box};
+    for(let i=2;i<=out.length+1;i++){if(ws['F'+i])ws['F'+i].z='0.00;[Red]-0.00';
+      ws['G'+i]={t:'s',v:'',z:'0.00',s:{numFmt:'0.00',font:{bold:true,color:{rgb:BLUE}},fill:{patternType:'solid',fgColor:{rgb:'DDEBF7'}},border:box}};
+      if(ws['H'+i])ws['H'+i].z='0.00';['I','J'].forEach(c=>{const x=ws[c+i];if(x&&x.t==='d')x.z='d/m/yyyy'})}
+    XLSX.utils.book_append_sheet(wb,ws,'Negative Stock');
+    const X=XLS_CAP?XLSX:await ilXlsxStyle().catch(()=>XLSX);
+    X.writeFile(wb,'NegativeStock-'+iso(today())+'.xlsx');toast('ดาวน์โหลดรายการแล้ว');return}  const T=IL_T,base=['กลุ่ม','Item No','ชื่อสินค้า','ASOH (Stock)','Dept','Class','Buyer','Supplier','Item Status','Selling Price','USOH','On Order','In Transit','Avg Sale 28 Days','Last Month Sold','Curr Month Sold','Stock Day (ระบบ)'];
   const extra=p==='neg'?['มูลค่าติดลบ ฿','ต้องปรับ Stock (+ หน่วย)','ขายล่าสุด','รับล่าสุด','สต็อกร่วม (~)']
     :['DMS จริง (ต่อวัน)','Stock พอขาย (วัน)','ระดับแนะนำ','ส่วนเกินเกิน '+T+' วัน (หน่วย)','ส่วนเกิน ฿','มูลค่า Stock ฿','ต้องขายให้ได้/วัน (ระบาย '+T+' วัน)','ต้องเพิ่มกี่เท่าของ DMS','DMS ระบบ (จาก Stock Day)','DMS ต่างจากระบบ %','ขายล่าสุด','รับล่าสุด','สต็อกร่วม (~)'];
   const head=[...base,...extra],r2=x=>x==null?'':Math.round(x*100)/100;
