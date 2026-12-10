@@ -1167,9 +1167,7 @@ label:has(>#shrQ){color:var(--accent);font-weight:800;font-size:14px}
 .shr-src{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 0}
 .shr-src:empty{display:none}
 .shr-big{font-size:20px;font-weight:800;color:#c62828;font-variant-numeric:tabular-nums}
-.neg-adj{font-size:20px;font-weight:800;color:#c62828;font-variant-numeric:tabular-nums;line-height:1.2}
-.neg-ah{color:#0b62c4;font-weight:600}.neg-ah b{color:#0b62c4;font-size:15px}#negAhInfo{color:#0b62c4;align-self:center}
-.shr-rs{display:grid;gap:5px}
+.neg-adj{font-size:20px;font-weight:800;color:#c62828;font-variant-numeric:tabular-nums;line-height:1.2}.shr-rs{display:grid;gap:5px}
 .shr-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"e b q" "i i i";gap:1px 10px;align-items:baseline;font-size:12.5px}
 .shr-r em{grid-area:e;font-style:normal;overflow-wrap:anywhere}
 .shr-r b{grid-area:b;font-variant-numeric:tabular-nums}
@@ -5514,7 +5512,7 @@ function ilCard(p,it){
   if(p==='neg'){
     const LV={late:['ติดลบหนัก','pull'],warn:['ติดลบปานกลาง','md2'],ok:['ติดลบเล็กน้อย','ok'],done:['สต็อกร่วม (~)','ok']}[lv];
     head=`<span class="chip s-${LV[1]}">${LV[0]}</span><span class="muted small">${it.val>0?'ที่เสีย '+ilMoney('neg',it.val):''}</span>`;
-    facts=`<div class="oosc-f small"><span class="neg-adj">ปรับ ${ilN(it.a,100)} → 0</span>${typeof r.ah==='number'?`<span class="neg-ah" title="ASOH จากไฟล์ ItemList_Layout ณ ${esc(negAhWhen())}">ASOH ล่าสุด <b>${ilN(r.ah,100)}</b></span>`:''}<span>USOH <b>${ilN(r.u)}</b></span><span>สั่งแล้ว <b>${ilN(r.oo)}</b></span><span>ระหว่างส่ง <b>${ilN(r.it)}</b></span></div>
+    facts=`<div class="oosc-f small"><span class="neg-adj">ปรับ ${ilN(it.a,100)} → 0</span><span>USOH <b>${ilN(r.u)}</b></span><span>สั่งแล้ว <b>${ilN(r.oo)}</b></span><span>ระหว่างส่ง <b>${ilN(r.it)}</b></span></div>
       <div class="oosc-f small"><span>ขาย 28 วัน <b>${ilN(r.a28,100)}</b>/วัน</span><span>เดือนที่แล้ว <b>${it.mon?'-':ilN(r.lm)}</b></span><span>เดือนนี้ <b>${it.mon&&!(r.cm>0)?(it.soldCM?'ขายแล้ว':'-'):ilN(r.cm)}</b></span>${r.ly?`<span class="muted">ปีก่อน ${ilN(r.ly)}</span>`:''}</div>
       <div class="oosc-f small muted">${dates}${r.sd!=null&&r.sd<999?`<span>Stock Day ${ilN(r.sd)}</span>`:''}</div>
       <div class="small"><b>ต้องทำ:</b> ${it.shared?'ใช้สต็อกร่วมกับสินค้าปกติ — ปรับที่สินค้าปกติ':'นับสต็อกจริง แล้วปรับ ASOH <b>+'+ilN(-it.a,100)+'</b> ให้เหลือ 0'}${r.cm>0&&!it.shared?' · <b class="c-md2">ยังมียอดขายเดือนนี้ — ระวังขายของที่ไม่มีจริง</b>':''}</div>`}
@@ -5561,7 +5559,6 @@ function deptBars(el,ents,fmt,selected,title){
   el.innerHTML=`<div class="dbar-h">${esc(title)} <span class="muted small">· กดแถวเพื่อกรองแผนก (เลือกได้หลายแผนก)</span>${sels.length>1?` <button type="button" class="dbar-clr" data-clr="1">ล้างที่เลือก (${sels.length})</button>`:''}</div>`+shown.map(row).join('')
     +(rest.length?`<div class="dbar-more">${rest.map(row).join('')}</div><button type="button" class="dbar-tog" onclick="dbarToggle(this)"><span class="t-more">ดูอีก ${rest.length} แผนก ▾</span><span class="t-less">ย่อ ▴</span></button>`:'')}
 function renderIlt(p){
-  if(p==='neg'&&$('#negAhInfo'))$('#negAhInfo').textContent=negAhOk()?'ASOH ณ '+negAhWhen():'';
   const D=IL_DEFS[p],S=IL_ST[p],m=ilBuild(p),showDisc=$('#'+p+'Disc').checked;
   if(p==='dms')ilSetHi(m);
   const all=m.items.filter(it=>!it.shared&&(showDisc||!ilDisc(it))&&ilElig(it,p));
@@ -5607,7 +5604,7 @@ function ilSectionHtml(p){
   const D=IL_DEFS[p];
   return`<section id="t-${p}" hidden><div class="card">
     <div class="add-head"><h2>${D.title} <span class="muted small" style="font-weight:400">${D.sub}</span></h2>
-      <span class="row w"><button type="button" class="btn danger" id="${p}DelFile" title="ลบข้อมูลที่นำเข้า (ลบให้ทั้งทีม)">ลบไฟล์ที่นำเข้า</button><button type="button" class="btn imp-btn" id="${p}Import"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>นำเข้ารายงาน</button>${p==='neg'?'<button type="button" class="btn" id="negAhBtn" title="อ่าน ASOH ล่าสุดจากไฟล์ ItemList_Layout มาใส่ช่อง ASOH (สีน้ำเงิน) ของไฟล์ Excel และในรายการ">อัปเดต ASOH (ItemList)</button><input type="file" id="negAhFile" accept=".xlsx" hidden><span class="small" id="negAhInfo"></span>':''}<button type="button" class="btn pri" id="${p}Add">+ เพิ่มสินค้า</button></span><div class="exp no-print" role="group" aria-label="ส่งออก"><span class="exp-l">ส่งออก</span><button type="button" class="btn" id="${p}Csv" title="ส่งออกรายการที่แสดงอยู่เป็น CSV (คัดลอก / ดาวน์โหลด)">CSV</button><button type="button" class="btn" id="${p}Xlsx" title="ดาวน์โหลดรายการที่แสดงอยู่เป็น Excel">Excel</button><button type="button" class="btn" id="${p}Pdf" title="ส่งออกรายการที่แสดงอยู่เป็น PDF (พิมพ์ / ส่งต่อ)">PDF</button></div></div>
+      <span class="row w"><button type="button" class="btn danger" id="${p}DelFile" title="ลบข้อมูลที่นำเข้า (ลบให้ทั้งทีม)">ลบไฟล์ที่นำเข้า</button><button type="button" class="btn imp-btn" id="${p}Import"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>นำเข้ารายงาน</button><button type="button" class="btn pri" id="${p}Add">+ เพิ่มสินค้า</button></span><div class="exp no-print" role="group" aria-label="ส่งออก"><span class="exp-l">ส่งออก</span><button type="button" class="btn" id="${p}Csv" title="ส่งออกรายการที่แสดงอยู่เป็น CSV (คัดลอก / ดาวน์โหลด)">CSV</button><button type="button" class="btn" id="${p}Xlsx" title="ดาวน์โหลดรายการที่แสดงอยู่เป็น Excel">Excel</button><button type="button" class="btn" id="${p}Pdf" title="ส่งออกรายการที่แสดงอยู่เป็น PDF (พิมพ์ / ส่งต่อ)">PDF</button></div></div>
     <div class="tiles" id="${p}DivTiles" style="margin:12px 0 0"></div><div class="tiles" id="${p}Tiles" style="margin:12px 0"></div><div class="oos-dchips" id="${p}DeptTiles"></div>
     <div class="fbar f6"><label class="f-q">ค้นหา<input id="${p}Q" placeholder="รหัส / ชื่อสินค้า / Class / แผนก / Buyer / Supplier"></label>
       <label>${D.fa}<select id="${p}FA"><option value="">ทั้งหมด</option></select></label><label>${D.fb}<select id="${p}FB"><option value="">ทั้งหมด</option></select></label>
@@ -5652,27 +5649,6 @@ function runIlImport(){
   ilSave(p).then(ok=>{if(!ok)toast('นำเข้าแล้ว แต่เบราว์เซอร์ไม่ยอมให้จำข้อมูลไว้ — ปิดหน้าแล้วต้องนำเข้าใหม่')})}
 /* xlsx-js-style (SheetJS 0.18.5 + cell colours) for the Negative Stock Excel file only. Its script replaces the global XLSX, so the page's plain XLSX is put back at once
    and the styled one is kept here (each copy works on its own object, so neither is affected). Fails (offline / CDN blocked) -> rejects, caller writes without colours */
-/* ---- Negative Stock: latest ASOH from ItemList_Layout (asked 2026-12-10: the blue ASOH column came out empty) ----
-   The Monitor file's "Stock" is as of that report; the ASOH column of the Excel export is filled from the newest ItemList_Layout picked with the "อัปเดต ASOH (ItemList)" button.
-   Writes only r.ah on rows already in the list (items not in the file lose an older ah) + info.ahAt / info.ahStore, then saves and sends to the team like an import.
-   The file is read as a stream (nbsStkRead, ~200 MB unzipped). Function declarations on purpose: renderIlt can run before this line does. */
-function negAhOk(){const d=ILT.neg;return!!(d&&d.info&&d.info.ahAt&&d.rows&&d.rows.some(r=>typeof r.ah==='number'))}
-function negAhWhen(){const d=ILT.neg,s=d&&d.info&&d.info.ahAt;return s?new Date(s).toLocaleString('th-TH-u-ca-gregory',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
-function negKey(v){return String(v??'').trim().replace(/\.0+$/,'').replace(/^0+/,'')}
-async function negAhUpdate(file){
-  const d=ILT.neg,btn=$('#negAhBtn'),label=btn.textContent;
-  if(!d||!d.rows||!d.rows.length){toast('ยังไม่มีรายการ Negative Stock — นำเข้ารายงานก่อน');return}
-  btn.disabled=true;btn.textContent='กำลังอ่านไฟล์…';
-  try{
-    const {found,asOf,store}=await nbsStkRead(file,new Set(d.rows.map(r=>negKey(r.i))));
-    const hit=d.rows.filter(r=>found.has(negKey(r.i))).length;
-    if(!hit){toast('ไม่พบสินค้าของ Negative Stock ในไฟล์นี้ — ต้องเป็นไฟล์ ItemList_Layout ของสาขาเดียวกัน');return}
-    d.rows.forEach(r=>{const f=found.get(negKey(r.i));if(f)r.ah=f.a;else delete r.ah});
-    d.info={...(d.info||{}),ahAt:asOf.toISOString(),ahStore:store||''};
-    IL_REV.neg++;await ilSave('neg');renderIlt('neg');
-    toast(`ใส่ ASOH แล้ว ${hit.toLocaleString()} จาก ${d.rows.length.toLocaleString()} รายการ (ItemList ณ ${negAhWhen()}) — กด Excel เพื่อส่งออก`);
-  }catch(e){console.error(e);toast('อ่านไฟล์ไม่สำเร็จ — '+(e&&e.message||e))}
-  finally{btn.disabled=false;btn.textContent=label}}
 let IL_XS=null;
 function ilXlsxStyle(){return IL_XS||(IL_XS=new Promise((ok,no)=>{const keep=window.XLSX,s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
   const back=()=>{const x=window.XLSX;if(keep)window.XLSX=keep;return x};
@@ -5680,26 +5656,28 @@ function ilXlsxStyle(){return IL_XS||(IL_XS=new Promise((ok,no)=>{const keep=win
   s.onerror=()=>{back();s.remove();IL_XS=null;no(Error('load xlsx-js-style'))};document.head.append(s)}))}
 async function ilExport(p){
   const m=ilBuild(p);if(p==='dms')ilSetHi(m);const rows=ilVisible(p,m);if(!rows.length)return;await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
-  if(p==='neg'){ /* laid out like the team's source report: Art Grp Sub No · Division · Dept no · Art No / Item No. · Descr · Stock (negatives in red, 2 decimals) · ASOH · Dms · Last Delday · Last Saleday; header in row 1, rows in the order of the imported file (the page's filters still apply).
-       ASOH (asked 2026-12-10, the column the user added by hand after Stock) = an EMPTY blue column for the counted stock on hand: blue header, light-blue cells, a typed number shows blue with 2 decimals (the cells hold '' because SheetJS never writes empty cells, so the colour would be lost).
-       Colours need xlsx-js-style (SheetJS + cell styles), loaded only here and kept out of the page's XLSX (ilXlsxStyle); offline / blocked = the same file without colours; CSV button = plain capture as before.
-       Re-importing this file still reads Stock: shrMapHeader gives 'a' to the first matching header (Stock comes before ASOH) */
-    const head=['Art Grp Sub No','Division','Dept no','Art No / Item No.','Descr','Stock','ASOH','Dms','Last Delday','Last Saleday'],dt=ms=>ms==null?'':new Date(ms);
+  if(p==='neg'){ /* laid out like the user's sample (2026-12-10, picture 3): Art Grp Sub No · Division · Dept no · Art No / Item No. (green) · Descr · Stock (USOH) (orange header, red) · ASOH (blue) · Dms · Last Delday · Last Saleday · Selling Price; header in row 1, rows in the order of the imported file (the page's filters still apply).
+       Both stock columns come from the one imported file (user's choice 2026-12-10, replacing the "อัปเดต ASOH (ItemList)" button of the same day): Stock (USOH) = USOH, the unavailable stock (blank when the file has none, e.g. a Monitor file with no ItemList to fill it from); ASOH = the stock this page lists (r.a). Selling Price = the file's price (blank when 0).
+       Colours need xlsx-js-style (SheetJS + cell styles), loaded only here and kept out of the page's XLSX (ilXlsxStyle); offline / blocked = the same file without colours; CSV button = plain capture as before. Empty cells hold '' so their borders are written (SheetJS never writes empty cells).
+       Re-importing this file reads ASOH as the stock: normH('Stock (USOH)')='stockusoh' does not match the Monitor 'Stock' pattern, 'ASOH' does */
+    const head=['Art Grp Sub No','Division','Dept no','Art No / Item No.','Descr','Stock (USOH)','ASOH','Dms','Last Delday','Last Saleday','Selling Price'],dt=ms=>ms==null?'':new Date(ms);
     const at=new Map(((ILT.neg&&ILT.neg.rows)||[]).map((r,i)=>[r,i])),ix=it=>at.has(it.r)?at.get(it.r):1e9;
     rows.sort((a,c)=>ix(a)-ix(c));
     const out=rows.map(it=>{const r=it.r,mm=ITEMCLS?ITEMCLS.get(amNum(it.itemNo)):null;
-      return[mm&&mm.s!=null&&mm.s!==''?+mm.s:'',SHR_DEPT[it.dp]||it.dlbl||'',it.dp?+it.dp:'',/^\d+$/.test(it.itemNo)?+it.itemNo:it.itemNo,it.desc,it.a,typeof r.ah==='number'?r.ah:null,Math.round(r.a28*100)/100,dt(r.ld),dt(r.ls)]});
+      return[mm&&mm.s!=null&&mm.s!==''?+mm.s:'',SHR_DEPT[it.dp]||it.dlbl||'',it.dp?+it.dp:'',/^\d+$/.test(it.itemNo)?+it.itemNo:it.itemNo,it.desc,typeof r.u==='number'?r.u:null,it.a,Math.round(r.a28*100)/100,dt(r.ld),dt(r.ls),r.pr>0?r.pr:null]});
     const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([head,...out],{cellDates:true,dateNF:'d/m/yyyy'});
-    ws['!cols']=[13,18.5,7.5,15.7,40,8.4,9,7.5,11.2,11.2].map(w=>({wch:w}));
-    const BLUE='0070C0',bl={style:'thin',color:{rgb:'9BC2E6'}},box={top:bl,bottom:bl,left:bl,right:bl};
-    if(ws.G1)ws.G1.s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{patternType:'solid',fgColor:{rgb:BLUE}},alignment:{horizontal:'center'},border:box};
-    for(let i=2;i<=out.length+1;i++){if(ws['F'+i])ws['F'+i].z='0.00;[Red]-0.00';
-      const ah=out[i-2][6];ws['G'+i]={...(typeof ah==='number'?{t:'n',v:ah}:{t:'s',v:''}),z:'0.00',s:{numFmt:'0.00',font:{bold:true,color:{rgb:BLUE}},fill:{patternType:'solid',fgColor:{rgb:'DDEBF7'}},border:box}};
-      if(ws['H'+i])ws['H'+i].z='0.00';['I','J'].forEach(c=>{const x=ws[c+i];if(x&&x.t==='d')x.z='d/m/yyyy'})}
+    ws['!cols']=[13,18.5,9,15.7,40,13,11,8,12,12,12].map(w=>({wch:w}));ws['!rows']=[{hpt:21}];
+    const COLS='ABCDEFGHIJK',ln={style:'thin',color:{rgb:'A6A6A6'}},box={top:ln,bottom:ln,left:ln,right:ln},
+      HF={D:'70AD47',F:'ED7D31',G:'0070C0'},FC={D:'00B050',F:'FF0000',G:'0070C0'},   /* header fill (others grey) · value colour: Art No green, Stock (USOH) red, ASOH blue */
+      NF={F:'#,##0.00',G:'#,##0.00#',H:'0.00',I:'d/m/yyyy',J:'d/m/yyyy',K:'#,##0.00'},AL={A:'center',B:'center',C:'center',E:'left',I:'center',J:'center'};
+    for(const c of COLS){const h=ws[c+'1'];
+      if(h)h.s={font:{bold:true,color:{rgb:HF[c]?'FFFFFF':'000000'}},fill:{patternType:'solid',fgColor:{rgb:HF[c]||'D9D9D9'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:box};
+      for(let i=2;i<=out.length+1;i++){const x=ws[c+i]||(ws[c+i]={t:'s',v:''});
+        if(NF[c]&&x.t!=='s')x.z=NF[c];
+        x.s={font:{bold:c==='F'||c==='G',color:{rgb:FC[c]||'000000'}},alignment:{horizontal:AL[c]||'right',vertical:'center'},border:box,...(NF[c]&&x.t!=='s'?{numFmt:NF[c]}:{})}}}
     XLSX.utils.book_append_sheet(wb,ws,'Negative Stock');
     const X=XLS_CAP?XLSX:await ilXlsxStyle().catch(()=>XLSX);
-    X.writeFile(wb,'NegativeStock-'+iso(today())+'.xlsx');
-    toast(out.some(x=>typeof x[6]==='number')?'ดาวน์โหลดรายการแล้ว — ASOH ณ '+negAhWhen():'ดาวน์โหลดแล้ว แต่ช่อง ASOH ยังว่าง — กด "อัปเดต ASOH (ItemList)" เลือกไฟล์ ItemList_Layout แล้วกด Excel อีกครั้ง');return}  const T=IL_T,base=['กลุ่ม','Item No','ชื่อสินค้า','ASOH (Stock)','Dept','Class','Buyer','Supplier','Item Status','Selling Price','USOH','On Order','In Transit','Avg Sale 28 Days','Last Month Sold','Curr Month Sold','Stock Day (ระบบ)'];
+    X.writeFile(wb,'NegativeStock-'+iso(today())+'.xlsx');toast('ดาวน์โหลดรายการแล้ว');return}  const T=IL_T,base=['กลุ่ม','Item No','ชื่อสินค้า','ASOH (Stock)','Dept','Class','Buyer','Supplier','Item Status','Selling Price','USOH','On Order','In Transit','Avg Sale 28 Days','Last Month Sold','Curr Month Sold','Stock Day (ระบบ)'];
   const extra=p==='neg'?['มูลค่าติดลบ ฿','ต้องปรับ Stock (+ หน่วย)','ขายล่าสุด','รับล่าสุด','สต็อกร่วม (~)']
     :['DMS จริง (ต่อวัน)','Stock พอขาย (วัน)','ระดับแนะนำ','ส่วนเกินเกิน '+T+' วัน (หน่วย)','ส่วนเกิน ฿','มูลค่า Stock ฿','ต้องขายให้ได้/วัน (ระบาย '+T+' วัน)','ต้องเพิ่มกี่เท่าของ DMS','DMS ระบบ (จาก Stock Day)','DMS ต่างจากระบบ %','ขายล่าสุด','รับล่าสุด','สต็อกร่วม (~)'];
   const head=[...base,...extra],r2=x=>x==null?'':Math.round(x*100)/100;
@@ -5722,9 +5700,7 @@ function ilInit(){
       const bar=e.target.closest('.oc-r');if(bar){S.drill=true;$('#'+p+'Q').value=bar.dataset.no;re();$('#'+p+'List').scrollIntoView({block:'nearest',behavior:'smooth'})}});
     $('#'+p+'More').onclick=()=>{S.limit+=60;renderIlt(p)};
     $('#'+p+'Import').onclick=()=>openIlImport(p);$('#'+p+'Xlsx').onclick=()=>ilExport(p);$('#'+p+'Csv').onclick=()=>xlsToCsv(()=>ilExport(p),IL_DEFS[p].title.replace(/ /g,''),()=>ilPDF(p));$('#'+p+'Pdf').onclick=()=>ilPDF(p);
-    $('#'+p+'DelFile').onclick=()=>openIlDel(p);$('#'+p+'Add').onclick=()=>openRepAdd(p);
-    if(p==='neg'){$('#negAhBtn').onclick=()=>{$('#negAhFile').value='';$('#negAhFile').click()};$('#negAhFile').onchange=e=>{const f=e.target.files[0];if(f)negAhUpdate(f)}}
-    pinCompact($('#'+p+'DivTiles'));
+    $('#'+p+'DelFile').onclick=()=>openIlDel(p);$('#'+p+'Add').onclick=()=>openRepAdd(p);    pinCompact($('#'+p+'DivTiles'));
   }
   $('#ilCancel').onclick=()=>$('#dlgIlImp').close();$('#idClose').onclick=()=>$('#dlgIlDel').close();$('#idList').onclick=ilDelClick;$('#ilGo').onclick=runIlImport;$('#ilPick').onclick=()=>$('#ilFile').click();$('#ilFile').onchange=e=>{const f=e.target.files[0];if(f)ilReadFile(f)};
   const d=$('#ilDrop');['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
@@ -6086,7 +6062,7 @@ h1{font-size:18px;margin:0 0 2px;color:#9f1d1d}.sub{color:#667085;font-size:10px
 .sum{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}.sum span{border:1px solid #f5c2c0;background:#fdecec;color:#7a1d1d;border-radius:99px;padding:1px 9px;font-weight:700}
 table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#fdecec;color:#7a1d1d;text-align:left;padding:5px 5px;border-bottom:2px solid #e8a3a0;font-size:${fs}px}
 td{padding:4px 5px;border-bottom:1px solid #eadada;vertical-align:top;overflow-wrap:anywhere}thead{display:table-header-group}tr{page-break-inside:avoid}tbody tr:nth-child(even) td{background:#fdf8f8}
-.m{color:#667085;font-size:${Math.max(6.5,fs-1)}px}.num{white-space:nowrap}.ctr{text-align:center}.ov{color:#b42318}.c{display:inline-block;border-radius:99px;padding:0 7px;font-weight:800;font-size:9px}
+.m{color:#667085;font-size:${Math.max(6.5,fs-1)}px}.num{white-space:nowrap}.ctr{text-align:center}.ov{color:#b42318}.as{color:#0b62c4}td.as{background:#eaf3fc!important}.c{display:inline-block;border-radius:99px;padding:0 7px;font-weight:800;font-size:9px}
 .dv{display:inline-block;border-radius:99px;padding:0 7px;font-weight:800;font-size:9px;white-space:nowrap}.blank td{height:22px}.note{margin:10px 0 0;color:#475467;font-size:9.5px;line-height:1.6}.note b{color:#7a1d1d}
 .nm{display:flex;gap:6px;align-items:flex-start}.nt{min-width:0;flex:1}.th{flex:none;width:38px;height:38px;object-fit:contain;border:1px solid #eadada;border-radius:5px;background:#fff}.th.ph{background:#f4eeee}</style></head><body>
 <h1>${esc(title)}</h1><p class="sub">${sub}</p>${sum?`<div class="sum">${sum}</div>`:''}
@@ -6222,14 +6198,14 @@ function ilPDFHtml(p,rows,total,photos=true){
   let tot=0,units=0;rows.forEach(it=>{const x=w(it);tot+=x;if(it.div in dvT)dvT[it.div]+=x;if(p==='neg'&&!it.shared)units+=-it.a});
   const tileTxt=p==='neg'?{sold:'ยังขายอยู่เดือนนี้',big:'ติดลบเกิน '+pdfBaht(SHR_BIG),idle:'ติดลบแต่ไม่มียอดขาย'}:{dead:'ไม่มียอดขายเลย',cut:'ควรลดราคา (15% / 30%)',ord:'มีของสั่ง / ระหว่างส่งอยู่'};
   const flt=pdfFlt([['กลุ่ม',S.div==='-'?'ไม่ระบุกลุ่ม':S.div],['กล่องสรุป',tileTxt[S.tile]||''],[D.fa,sel('FA')],[D.fb,sel('FB')],['แผนก',sel('FDept')],['Buyer',sel('FWho')],['ค้นหา',$('#'+p+'Q').value.trim()]]);
-  const src=ILT[p],srcTxt=src?esc(src.name)+(src.asOf?' · ข้อมูลเมื่อ '+esc(ilD(src.asOf)):''):'';
+  const src=ILT[p],ao=src&&src.asOf?new Date(src.asOf):null,srcTxt=src?esc(src.name)+(ao?' · ข้อมูลเมื่อ '+esc(ilD(src.asOf))+(ao.getHours()||ao.getMinutes()?' '+String(ao.getHours()).padStart(2,'0')+'.'+String(ao.getMinutes()).padStart(2,'0')+' น.':''):''):'';
   let body,cols,sum;
   if(p==='neg'){
     body=rows.map(it=>{const r=it.r,mm=ITEMCLS?ITEMCLS.get(amNum(it.itemNo)):null;
       return`<tr><td>${esc(SHR_DEPT[it.dp]||it.dlbl||'')}</td><td class="ctr">${it.dp?+it.dp:''}</td><td class="ctr">${mm&&mm.s!=null&&mm.s!==''?esc(mm.s):''}</td><td class="ctr num"><b>${esc(it.itemNo)}</b></td>
 <td>${pdfNm(pdfPic(imageOf(it.itemNo),photos),`<b>${esc(it.desc||'—')}</b>${it.shared?'<div class="m">สต็อกร่วม (~) — ปรับที่สินค้าปกติ</div>':''}`)}</td><td class="num">${pdfDmy(r.ld)}</td><td class="num">${pdfDmy(r.ls)}</td><td class="num">${d2(r.a28)}</td>
-<td class="num ov"><b>${d2(it.a)}</b></td><td class="num">+${pdfNum(-it.a,2)}</td><td class="ctr" style="font-size:13px">☐</td></tr>`}).join('');
-    cols=[['Division',13],['Dept no',5],['Art Grp Sub No',6],['Art No',8],['Descr',28],['Last Delday',9],['Last Saleday',9],['Dms',6],['Stock',7],['ต้องปรับ (+)',6],['✓',3]];
+<td class="num ov"><b>${typeof r.u==='number'?pdfNum(r.u,2):''}</b></td><td class="num as"><b>${pdfNum(it.a,3)}</b></td><td class="num">+${pdfNum(-it.a,2)}</td><td class="ctr" style="font-size:13px">☐</td></tr>`}).join('');
+    cols=[['Division',11],['Dept no',5],['Art Grp Sub No',6],['Art No',8],['Descr',23],['Last Delday',8],['Last Saleday',8],['Dms',6],['<span class="ov">Stock (USOH)</span>',8],['<span class="as">ASOH</span>',8],['ต้องปรับ (+)',6],['✓',3]];
     sum=`<span>ยอดรวมที่เสียเงิน ${ilMoney('neg',tot)}</span><span>${rows.length.toLocaleString()} รายการ · ปรับ +${pdfNum(units,2)} หน่วย</span>`+['FF','DF','NF'].map(k=>`<span>${k} ${ilMoney('neg',dvT[k])}</span>`).join('');
   }else{
     body=rows.map(it=>{const h=it.hi,r=it.r,TR=IL_TIER[h.tier],by=m.buyers.get(it.by)||'';
@@ -6247,7 +6223,7 @@ function ilPDFHtml(p,rows,total,photos=true){
   }
   return pdfPage({title:D.title,sub:`${p==='neg'?'สินค้า Active ที่ ASOH ติด −0.1 ลงไป — ปรับให้เหลือ 0':'Stock ASOH สูงเทียบยอดขาย (DMS) — ลดราคาเพื่อระบาย'} · ${srcTxt?srcTxt+' · ':''}${flt}${p==='dms'&&$('#dmsDisc').checked?' · รวม Discontinued':''}${!$('#'+p+'Hide').checked?' · รวมสินค้าลดราคา (~)':''} · ${pdfStamp()} · ${rows.length.toLocaleString()}${rows.length<total?' จาก '+total.toLocaleString():''} รายการ`,
     sum,cols,rows:body,fs:p==='neg'?9.5:9,
-    foot:p==='dms'?`<p class="note"><b>วิธีอ่าน:</b> Stock สูง = ASOH เกิน ${T} วันของยอดขายจริง (Avg Sale 28 วัน ถ้าไม่มีใช้ค่าเฉลี่ยเดือนที่แล้ว / เดือนนี้) หรือมี Stock แต่ไม่มียอดขายเลย · ส่วนเกิน = ASOH − ${T} วัน × DMS · แนะนำ: เกิน ${2*T} วันลด 15% (Step 1) · เกิน ${3*T} วันหรือไม่มียอดขายลด 30% (Step 2)</p>`:`<p class="note"><b>วิธีใช้:</b> นับสต็อกจริง แล้วปรับ ASOH ตามช่อง “ต้องปรับ (+)” ให้เหลือ 0 · ช่อง ☐ ไว้ติ๊กเมื่อปรับแล้ว · Stock ติดลบแสดงเป็นสีแดง</p>`});
+    foot:p==='dms'?`<p class="note"><b>วิธีอ่าน:</b> Stock สูง = ASOH เกิน ${T} วันของยอดขายจริง (Avg Sale 28 วัน ถ้าไม่มีใช้ค่าเฉลี่ยเดือนที่แล้ว / เดือนนี้) หรือมี Stock แต่ไม่มียอดขายเลย · ส่วนเกิน = ASOH − ${T} วัน × DMS · แนะนำ: เกิน ${2*T} วันลด 15% (Step 1) · เกิน ${3*T} วันหรือไม่มียอดขายลด 30% (Step 2)</p>`:`<p class="note"><b>วิธีใช้:</b> นับสต็อกจริง แล้วปรับ ASOH ตามช่อง “ต้องปรับ (+)” ให้เหลือ 0 · ช่อง ☐ ไว้ติ๊กเมื่อปรับแล้ว · <span class="ov">Stock (USOH)</span> = สต็อกไม่พร้อมขาย · <span class="as">ASOH</span> = สต็อกพร้อมขาย (ติดลบ)</p>`});
 }
 async function ilPDF(p){
   const m=ilBuild(p);if(p==='dms')ilSetHi(m);
