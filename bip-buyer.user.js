@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Shelf-Life Monitor: send the BIP Buyer ID back
 // @namespace    https://teerawatsinlee2543-art.github.io/makro-finder/
-// @version      1.6
-// @description  (1) Reads "Buyer ID" off the BIP Item Enquiry report and sends it back to the Shelf-Life Monitor page that opened this window (nothing is sent anywhere else). (2) On the Daily_StockMovement_Store_14_Days report opened from the "Stock Movement 14 วัน" button, chooses the store named in that link (STORE_ID; ST 1 ลาดพร้าว sends 1), fills in the Item No. and presses Apply. (3) A small zoom bar (− + ⤢ fit width) in both BIP windows. (4) The keys ← → (or , and . = the "<" ">" keys) pressed in a BIP window tell the Shelf-Life Monitor page to go to the previous / next item (the ‹ › buttons of its lifted card).
+// @version      1.7
+// @description  (1) Reads "Buyer ID" off the BIP Item Enquiry report and sends it back to the Shelf-Life Monitor page that opened this window (nothing is sent anywhere else). (2) On the Daily_StockMovement_Store_14_Days report opened from the "Stock Movement 14 วัน" button, chooses the store named in that link (STORE_ID; ST 1 ลาดพร้าว sends 1), fills in the Item No. and presses Apply. (3) A small zoom bar (− + ⤢ fit width) in both BIP windows. (4) The keys ← → (or , and . = the "<" ">" keys) pressed in a BIP window tell the Shelf-Life Monitor page to go to the previous / next item (the ‹ › buttons of its lifted card). (5) For the "Adjust_Movement Stock" tab: in the BI window that tab opens, downloads the Daily_StockMovement_Store_14_Days report of up to 4 Items as PDF with this browser's own BI login and hands the files to that tab (to the Shelf-Life Monitor site only); never touches the BI password box.
 // @match        http://bip-app.siammakro.co.th:9714/*
 // @match        http://raadw-app.siammakro.co.th:7777/*
 // @grant        none
@@ -135,10 +135,116 @@
     }
     var tick=0;scan();hello();badge();setInterval(function(){scan();if(++tick%3===0)hello()},1000);
   }
+  /* (5) The "Adjust_Movement Stock" tab of the Shelf-Life Monitor: its ค้นหาทั้งหมด button opens BI in a small window with the job after the #
+     ("#slmadj=<id>|<store>|<from dd-MM-yyyy>|<to>|1:<item>,2:<item>", up to 4 Items). Here, with THIS browser's own BI login, the report Daily_StockMovement_Store_14_Days
+     of each Item is downloaded as a PDF (its BI address with the report's parameters PM_LOC / PM_ITEM / PM_FROM_DATE / PM_DATE) and the files are posted to the page
+     that opened this window (to that site only). Nothing is sent anywhere else, and this script never touches BI's password box: when BI shows its login page the
+     person signs in there and the job carries on (it is kept in this window's sessionStorage). The window closes itself when every report arrived. */
+  function slmAdjFetch(origin){
+    var KEY='slmAdjJob',DONE='slmAdjDone',LOGIN='slmAdjLoginAt',
+        REPORT='/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo',busy=false,again=false,box=null,loginWait=false;
+    function parse(txt){
+      var p=String(txt||'').split('|'),items=[],seen={};
+      if(p.length!==5||!/^[a-z0-9]{4,24}$/.test(p[0])||!/^\d{1,4}$/.test(p[1])||!/^\d{2}-\d{2}-\d{4}$/.test(p[2])||!/^\d{2}-\d{2}-\d{4}$/.test(p[3]))return null;
+      p[4].split(',').forEach(function(x){var m=x.match(/^([1-4]):([A-Za-z0-9_-]{1,20})$/);if(m&&!seen[m[1]]){seen[m[1]]=1;items.push({slot:+m[1],item:m[2]})}});
+      return items.length?{id:p[0],store:p[1],from:p[2],to:p[3],items:items,got:[],t:Date.now()}:null}
+    function load(){try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){return null}}
+    function keep(j){try{sessionStorage.setItem(KEY,JSON.stringify(j))}catch(e){}}
+    function current(){
+      var m=String(location.hash).match(/[#&]slmadj=([^&]*)/),j=null,old=load(),done='',t;
+      try{done=sessionStorage.getItem(DONE)||''}catch(e){}
+      if(m){t=m[1];try{t=decodeURIComponent(t)}catch(e){}j=parse(t)}
+      if(j&&old&&old.id===j.id)j=old;                 /* the same job seen again (e.g. after BI's login page): keep what already arrived */
+      if(!j&&old&&Date.now()-old.t<15*60000)j=old;    /* BI's login page moved on without the # */
+      if(!j||j.id===done)return null;
+      keep(j);return j}
+    function post(m,tr){if(!window.opener)return;m.type='slm-adj';m.v=1;try{window.opener.postMessage(m,origin,tr||[])}catch(e){}}
+    function show(head,lines,bg){
+      if(!document.body)return;
+      if(!box){box=document.createElement('div');box.style.cssText='position:fixed;right:10px;top:10px;z-index:2147483647;width:380px;max-width:calc(100vw - 20px);padding:10px 14px;border-radius:10px;color:#fff;font:13px/1.55 Tahoma,sans-serif;box-shadow:0 4px 18px #0006';document.body.appendChild(box)}
+      box.style.background=bg||'#0b3d6e';box.textContent='';
+      var h=document.createElement('div');h.style.cssText='font-weight:700;margin-bottom:4px';h.textContent=head;box.appendChild(h);
+      (lines||[]).forEach(function(t){var d=document.createElement('div');d.textContent=t;box.appendChild(d)})}
+    function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+    /* BI's login page = a password box the person can see (a hidden one somewhere on a BI page does not count) */
+    function pwShown(){return [].some.call(document.querySelectorAll('input[type=password]'),function(e){return e.offsetWidth>0||e.offsetHeight>0||e.getClientRects().length>0})}
+    async function get(u){
+      var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},240000);
+      try{
+        var r=await fetch(u,{credentials:'include',cache:'no-store',signal:ctl.signal}),b=await r.arrayBuffer(),h=new Uint8Array(b,0,Math.min(1024,b.byteLength)),i,t='';
+        for(i=0;i+3<h.length;i++)if(h[i]===0x25&&h[i+1]===0x50&&h[i+2]===0x44&&h[i+3]===0x46)return{pdf:i?b.slice(i):b};   /* "%PDF" */
+        try{t=new TextDecoder('utf-8').decode(b)}catch(e){}
+        return{html:t,url:r.url||u,status:r.status}}
+      catch(e){return{net:e&&e.name==='AbortError'?'BI ไม่ตอบภายใน 4 นาที':'ติดต่อ BI ไม่ได้ ('+String(e&&e.message||e)+')'}}
+      finally{clearTimeout(tm)}}
+    function isLogin(r){return /<input[^>]+type\s*=\s*["']?password/i.test(r.html||'')||/\/login/i.test(r.url||'')}
+    /* when BI answers with its viewer page instead of the file: the address of the document inside it (same site, PDF only, never a sign-out link) */
+    function inner(r){
+      var out=[],seen={},res=[],m,re=/["'](\/xmlpserver\/[^"'\s<>]*?(?:_xf=pdf|\.pdf)[^"'\s<>]*)["']/gi;
+      try{var d=new DOMParser().parseFromString(r.html||'','text/html');[].forEach.call(d.querySelectorAll('iframe[src],frame[src],embed[src],object[data]'),function(e){out.push(e.getAttribute('src')||e.getAttribute('data')||'')})}catch(e){}
+      while((m=re.exec(r.html||''))&&out.length<12)out.push(m[1].replace(/&amp;/g,'&'));
+      out.forEach(function(s){try{var u=new URL(s,r.url||location.href);if(u.origin===location.origin&&/_xf=pdf|\.pdf\b/i.test(u.href)&&!/log_?out|sign_?out|logoff/i.test(u.href)&&!seen[u.href]){seen[u.href]=1;res.push(u.href)}}catch(e){}});
+      return res.slice(0,3)}
+    async function one(j,item){
+      var p='&_paramsPM_LOC='+encodeURIComponent(j.store)+'&_paramsPM_ITEM='+encodeURIComponent(item)+'&_paramsPM_FROM_DATE='+j.from+'&_paramsPM_DATE='+j.to,
+          b=location.origin+'/xmlpserver'+REPORT+'?_xpf=&_xdo='+encodeURIComponent(REPORT),
+          urls=[b+'&_xpt=1&_xmode=4'+p+'&_xf=pdf&_xautorun=true',b+'&_xpt=0&_xmode=4'+p+'&_xf=pdf&_xautorun=true'],last='',k,n,i,r,r2,links,tt;
+      for(k=0;k<urls.length;k++){
+        for(n=0;n<2;n++){
+          r=await get(urls[k]);
+          if(r.pdf)return r;
+          if(r.net||r.status>=500){last=r.net||('BI ตอบ HTTP '+r.status);if(n===0){await wait(3000);continue}break}
+          if(isLogin(r))return{login:1,err:'ต้องเข้าระบบ BI ก่อน'};
+          links=inner(r);
+          for(i=0;i<links.length;i++){r2=await get(links[i]);if(r2.pdf)return r2}
+          tt=((r.html||'').match(/<title[^>]*>\s*([^<]{1,80})/i)||[])[1];
+          last='BI ตอบเป็นหน้าเว็บ ไม่ใช่ไฟล์ PDF (HTTP '+r.status+(tt?', '+tt.trim():'')+')';break}
+      }
+      return{err:last||'ไม่ได้ไฟล์ PDF'}}
+    async function run(j){
+      if(!j.fail)j.fail=[];
+      var st={},todo=j.items.filter(function(x){return j.got.indexOf(x.slot)<0&&j.fail.indexOf(x.slot)<0}),need=[],got,all,at=0;
+      j.items.forEach(function(x){st[x.slot]=j.got.indexOf(x.slot)>=0?'ได้แล้ว':j.fail.indexOf(x.slot)>=0?'ไม่สำเร็จ':'รอคิว'});
+      function paint(head,bg){show(head,j.items.map(function(x){return 'M'+x.slot+' · Item '+x.item+' : '+st[x.slot]}),bg)}
+      paint('Shelf-Life · ดึงรายงาน Movement 14 วัน (สาขา '+j.store+', '+j.from+' ถึง '+j.to+')');
+      await Promise.all(todo.map(async function(x){
+        post({id:j.id,state:'start',slot:x.slot,item:x.item});st[x.slot]='กำลังดึง…';paint('Shelf-Life · กำลังดึงรายงาน…');
+        var t0=Date.now(),r=await one(j,x.item);
+        if(r.pdf){j.got.push(x.slot);keep(j);st[x.slot]='ได้แล้ว ('+Math.round((Date.now()-t0)/1000)+' วินาที)';post({id:j.id,state:'ok',slot:x.slot,item:x.item,ms:Date.now()-t0,pdf:r.pdf},[r.pdf])}
+        else if(r.login){need.push(x);st[x.slot]='ต้องเข้าระบบ BI ก่อน'}
+        else{j.fail.push(x.slot);keep(j);st[x.slot]='ไม่สำเร็จ: '+r.err;post({id:j.id,state:'err',slot:x.slot,item:x.item,msg:r.err})}
+        paint('Shelf-Life · กำลังดึงรายงาน…')}));
+      if(need.length){
+        try{at=+sessionStorage.getItem(LOGIN)||0}catch(e){}
+        if(Date.now()-at>60000){ /* BI's session ran out: go to BI's own login page (at most once a minute); after the person signs in there the job carries on */
+          try{sessionStorage.setItem(LOGIN,String(Date.now()))}catch(e){}
+          post({id:j.id,state:'login'});paint('Shelf-Life · เข้าระบบ BI ก่อน (พิมพ์ชื่อผู้ใช้และรหัสผ่านในหน้า BI เอง) แล้วรายงานจะดึงต่อเอง','#8a5a00');
+          location.href=location.origin+'/xmlpserver/';return}
+        /* BI asks for a login again right after one: stop here instead of going round in circles */
+        need.forEach(function(x){j.fail.push(x.slot);st[x.slot]='BI ยังขอให้เข้าระบบ';post({id:j.id,state:'err',slot:x.slot,item:x.item,msg:'BI ยังขอให้เข้าระบบ — เข้าระบบ BI ในหน้าต่าง BI ให้เรียบร้อย แล้วกด ดึง อีกครั้ง'})})}
+      try{sessionStorage.setItem(DONE,j.id);sessionStorage.removeItem(KEY)}catch(e){}
+      got=j.got.length;all=j.items.length;
+      post({id:j.id,state:'done',ok:got,total:all});
+      if(got===all){paint('Shelf-Life · ได้ครบ '+all+' รายการแล้ว — รูปเข้าช่องในแท็บ Adjust_Movement Stock แล้ว ปิดหน้าต่างนี้ให้เอง…','#1f7a45');setTimeout(function(){try{window.close()}catch(e){}},1800)}
+      else paint('Shelf-Life · ได้ '+got+'/'+all+' รายการ — ปิดหน้าต่างนี้ได้ แล้วกด ดึง ที่ช่องนั้นในแท็บ Adjust_Movement Stock เพื่อลองใหม่','#9a3412')}
+    function tick(){
+      if(busy){again=true;return}
+      var j=current();if(!j)return;
+      if(!window.opener){show('Shelf-Life · Adjust_Movement Stock',['เปิดหน้าต่างนี้จากปุ่ม ค้นหาทั้งหมด ในแท็บ Adjust_Movement Stock ของ Shelf-Life Monitor'],'#555');return}
+      post({id:j.id,state:'hello',ver:'1.7'});
+      if(pwShown()){loginWait=true;sawPw=true;post({id:j.id,state:'login'});
+        show('Shelf-Life · Adjust_Movement Stock',['เข้าระบบ BI Publisher ในหน้านี้ก่อน (พิมพ์ชื่อผู้ใช้และรหัสผ่านเอง)','เข้าแล้วจะดึงรายงานต่อให้เอง '+j.items.length+' รายการ'],'#8a5a00');return}
+      loginWait=false;busy=true;
+      run(j).then(function(){busy=false;if(again){again=false;tick()}},function(e){busy=false;show('Shelf-Life · ดึงรายงานไม่สำเร็จ',[String(e&&e.message||e)],'#9a3412')})}
+    var has=!!current(),sawPw=false;
+    window.addEventListener('hashchange',tick);   /* the tab sends the next job to this same window */
+    setInterval(function(){if(loginWait&&sawPw&&!busy&&!pwShown())tick()},2000);   /* BI's login box went away without a new page: signed in */
+    tick();
+    return has}
   slmKeys('https://teerawatsinlee2543-art.github.io');
   slmZoomBar();
   if(/raadw-app/i.test(location.hostname)){
-    slmFillReport();
+    if(!slmAdjFetch('https://teerawatsinlee2543-art.github.io'))slmFillReport();
   }else{
     // the Shelf-Life Monitor page is the only recipient
     slmBipSender('https://teerawatsinlee2543-art.github.io', false);
