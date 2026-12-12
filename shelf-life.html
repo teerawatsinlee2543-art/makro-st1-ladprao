@@ -43,6 +43,14 @@ h1{font-size:20px;margin:0}
 .jmini b{font-size:22px;line-height:1;color:#e30613;background:#fff;border-radius:8px;padding:3px 9px 4px;font-variant-numeric:tabular-nums}
 .jm-y{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;background:#ffffff26;border-radius:99px;padding:1px 8px}
 @media (prefers-reduced-motion:reduce){.jmini{transition:none}}
+/* the top band can be hidden: only the tool bar stays, and the small Julian chip in it shows all the time */
+.hdr-tog{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;line-height:1.5}
+.hdr-tog:hover{color:var(--accent);border-color:var(--accent)}
+nav#tabs .hdr-tog{flex:none;margin-left:6px;padding:4px 10px;font-size:13px;line-height:1;align-self:center;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px}
+nav#tabs .hdr-tog:hover{color:var(--accent);border-color:var(--accent);background:var(--card)}
+body.hdr-off>header{display:none}
+body.hdr-off .jmini{opacity:1;transform:none;pointer-events:auto}
+@media (max-width:700px){#hdrHide{display:none}body.hdr-off .jmini{display:flex!important}}
 @media (max-width:520px){.jbadge{width:100%;justify-content:center}.jnum{font-size:34px}}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 nav button{border:0;background:none;color:var(--ink);padding:8px 12px;border-radius:8px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
@@ -1394,7 +1402,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 .adj-how{margin:6px 0 12px;line-height:1.6}
 .adj-how b{color:var(--ink)}
 /* 24 slots: the display (A4 boxes) on the LEFT, the input panel on the RIGHT; each side scrolls by itself with a slim visible bar (one column on a narrow screen) */
-.adj-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(580px,1.1fr);gap:18px;align-items:start}
+.adj-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(600px,660px);gap:14px;align-items:start}
 .adj-left,.adj-right{min-width:0;position:sticky;top:calc(var(--navh,52px) + 8px);max-height:calc(100vh - var(--navh,52px) - 24px);min-height:360px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--muted) var(--line);padding:2px 5px 12px 2px}
 .adj-left::-webkit-scrollbar,.adj-right::-webkit-scrollbar{width:11px}
 .adj-left::-webkit-scrollbar-track,.adj-right::-webkit-scrollbar-track{background:var(--line);border-radius:8px}
@@ -1465,6 +1473,11 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 .adj-opts{margin-top:10px;align-items:center;font-size:13.5px;color:var(--muted);gap:6px 18px}
 .adj-dr{margin:8px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13.5px;line-height:1.7;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .adj-dr.need{border:2px solid #e0a82e}
+.adj-dr[hidden]{display:none}
+.adj-dr .adj-x{margin-left:auto;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 8px;border-radius:8px}
+.adj-dr .adj-x:hover{background:var(--bg);color:var(--ink)}
+.adj-i{border:1px solid var(--line);background:var(--card);color:var(--muted);width:22px;height:22px;border-radius:50%;font:inherit;font-size:13px;line-height:1;cursor:pointer;vertical-align:middle;padding:0}
+.adj-i:hover,.adj-i.on{color:var(--accent);border-color:var(--accent)}
 .adj-dr .btn.sm{padding:3px 10px}
 .adj-dr .lk{display:inline-block;padding:5px 14px;border-radius:8px;background:#1f7a45;color:#fff;font-weight:700;text-decoration:none}
 .adj-bm{margin:10px 0 0;padding:10px 14px;border:2px solid #e0a82e;border-radius:12px;background:var(--card);font-size:13.5px;color:var(--ink)}
@@ -1520,7 +1533,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 @media print{.adj-pg{display:none!important}}
 /* the display: A4 sheets of 4 boxes (paper-white cards also in dark mode, they show the white BI report) */
 .adj-sheet{background:transparent;border:0;padding:0;margin:0}
-.adj-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.adj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .adj-grid[hidden]{display:none}
 .adj-pph{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:13px;color:var(--muted)}
 .adj-pph:first-child{margin-top:10px}
@@ -1531,32 +1544,32 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 .adj-pph::after{order:3}
 .adj-pph.off{opacity:.65}
 .adj-pph.off b{background:var(--muted)}
-.adj-box{display:flex;flex-direction:column;gap:8px;min-width:0;background:#fff;color:#1d2433;border:1px solid #dfe3ea;border-radius:14px;padding:10px;box-shadow:0 1px 2px #1d24330f,0 12px 22px -16px #1d243366}
+.adj-box{display:flex;flex-direction:column;gap:5px;min-width:0;background:#fff;color:#1d2433;border:1px solid #dfe3ea;border-radius:12px;padding:5px 5px 6px;box-shadow:0 1px 2px #1d24330f,0 12px 22px -16px #1d243366}
 .adj-box.empty{background:transparent;border:2px dashed var(--line);box-shadow:none;color:var(--muted)}
 .adj-box.empty .adj-nums,.adj-box.empty .adj-nm{opacity:.4}
-.adj-bt{display:flex;align-items:center;gap:8px;min-width:0}
+.adj-bt{display:flex;align-items:center;gap:8px;min-width:0;padding:1px 3px 0}
 .adj-bt .mm{flex:none;background:#c62828;color:#fff;border-radius:8px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .adj-bt .ii{flex:none;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
 .adj-bt .nn{flex:1;min-width:0;font-size:12px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.adj-frame{position:relative;border:1px solid #cfd5df;border-radius:9px;aspect-ratio:136/78;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;background:#fff;padding:4px}
+.adj-frame{position:relative;border:1px solid #cfd5df;border-radius:8px;aspect-ratio:136/78;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;background:#fff;padding:0}
 .adj-frame img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .adj-frame:focus{outline:3px solid #0b5cad55;outline-offset:2px}
 .adj-frame.drop{outline:3px dashed #0b5cad;outline-offset:-9px;background:#f2f7fd}
 .adj-ph{margin:auto;color:#667085;text-align:center;font-size:13px;line-height:1.6;padding:10px}
 .adj-ph b{color:#1d2433}
-.adj-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.adj-nums>div{background:#f2f4f8;border-radius:9px;padding:4px 9px 5px;min-width:0}
+.adj-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:auto}
+.adj-nums>div{background:#f2f4f8;border-radius:9px;padding:3px 9px 4px;min-width:0}
 .adj-nums i{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.5px;color:#667085}
 .adj-nums b{display:block;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adj-nums b.ok{color:#1f7a45}.adj-nums b.bad{color:#c62828}
-.adj-nm{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:600;color:#475467;white-space:nowrap}
+.adj-nm{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:600;color:#475467;white-space:nowrap;padding:0 4px}
 .adj-nm .v{flex:1;min-width:34px;border-bottom:1px dashed #98a2b3;text-align:center;font-weight:800;font-size:13px;color:#1d2433;min-height:1.3em;overflow:hidden;text-overflow:ellipsis}
 .adj-nm .dt{flex:none;font-weight:700}@media (max-width:760px){.adj-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="row" style="align-items:center;gap:10px"><a href="./" id="backMf" class="back-mf" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Makro Finder</a><div class="brandbox"><img src="shrink-icon.png" alt="" class="app-logo" id="appLogo" hidden><h1>Shelf-Life Monitor</h1></div><span class="chip s-err" id="mode">กำลังเชื่อมต่อ…</span></div>
+  <div class="row" style="align-items:center;gap:10px"><a href="./" id="backMf" class="back-mf" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Makro Finder</a><div class="brandbox"><img src="shrink-icon.png" alt="" class="app-logo" id="appLogo" hidden><h1>Shelf-Life Monitor</h1></div><span class="chip s-err" id="mode">กำลังเชื่อมต่อ…</span><button type="button" class="hdr-tog" id="hdrHide" title="ซ่อนแถบด้านบน (เหลือแถบเครื่องมือ + เลข Julian)">▲ ซ่อนแถบบน</button></div>
   <div class="jbadge" title="Julian วันนี้ (ลำดับวันของปี)">
     <div class="jlabel">JULIAN<br>วันนี้</div>
     <div class="jnum" id="todayJ"></div>
@@ -1577,6 +1590,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
   <button data-tab="jul">แปลง Julian</button>
   <button data-tab="data">นำเข้า/ส่งออก</button>
   <div class="jmini" id="jmini" aria-hidden="true"><div class="jlabel">JULIAN<br>วันนี้</div><b id="jmNum"></b><div class="jside"><span class="jsub" id="jmY"></span><span class="jdate" id="jmDate"></span></div></div>
+  <button type="button" class="hdr-tog" id="hdrShow" hidden title="แสดงแถบด้านบนกลับมา (โลโก้ ชื่อ และ Julian ตัวใหญ่)">▼</button>
 </nav>
 <main>
 
@@ -1813,7 +1827,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
   <div class="adj-right" id="adjRight" aria-label="แผงใส่ข้อมูล">
   <div class="card">
     <div class="add-head">
-      <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· 14 วัน · M1–M24 → ใบตรวจนับ A4</span></h2>
+      <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· 14 วัน · M1–M24 → ใบตรวจนับ A4</span> <button type="button" class="adj-i" id="adjDrTog" title="แสดง / ซ่อน กรอบสถานะการดึงตรง">ⓘ</button></h2>
       <div class="adj-bar"><button type="button" class="btn adj-go" id="adjGo">ค้นหาทั้งหมด</button><button type="button" class="btn adj-del" id="adjClear" title="ล้างเลข Item รูป COM COUNT ของทุกช่อง (ชื่อผู้ตรวจนับยังเก็บไว้)">ล้างทั้งหมด</button><span class="sp"></span><button type="button" class="btn pri" id="adjPrint">พิมพ์ A4</button></div>
     </div>
     <div class="adj-dr" id="adjDr"></div>
@@ -7253,11 +7267,20 @@ const ADJ_BI_PATH='/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovement
 const ADJ_STORE=(String(STOCK_URLS[2]).match(/[?&]STORE_ID=0*(\d{1,4})(?!\d)/)||[])[1]||'1';           /* this site's store, from the same link */
 const adjBlank=()=>({item:'',name:'',com:'',comAuto:'',cnt:'',by:'',st:'',msg:'',rep:null});
 let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='',adjBiWin=null,adjPgEl=null,adjPgJob=null,adjPgHide=0,adjPgTm=0,adjCred=null,adjCredBad=false,adjCredRes=null,adjDirect='';
+/* the ตรวจนับโดย box takes a person's name; program text that got in (a dragged bookmarklet "javascript:(function(){…", HTML, code) is not a name: never kept, and cleaned out of what was saved before */
+function adjBadName(v){return /^\s*(javascript|data|vbscript):|[<>{}]|\bfunction\s*\(|document\.|createElement|=>/i.test(String(v||''))} /* a function declaration on purpose: adjLoad() runs (hoisted) before this line is reached */
+function adjSetBy(s,v){
+  v=String(v==null?'':v).trim().slice(0,60);
+  if(v&&adjBadName(v)){s.by='';toast('ช่อง ตรวจนับโดย ใส่ได้เฉพาะชื่อคน — ข้อความที่วางเป็นโค้ด จึงไม่ได้ใช้',3800);return false}
+  s.by=v;if(v)ADJ.names=[v,...ADJ.names.filter(x=>x!==v)].slice(0,8);return true}
 function adjLoad(){
   let o=null;try{o=JSON.parse(localStorage.getItem(ADJ_KEY)||'null')}catch(e){}
-  const s=[];
-  for(let i=0;i<ADJ_N;i++){const x=Object.assign(adjBlank(),o&&Array.isArray(o.s)&&o.s[i]||{});if(x.st==='run'){x.st='';x.msg=''}s.push(x)}
-  return{names:o&&Array.isArray(o.names)?o.names.filter(v=>typeof v==='string').slice(0,8):[],s};
+  const s=[];let dirty=false;
+  for(let i=0;i<ADJ_N;i++){const x=Object.assign(adjBlank(),o&&Array.isArray(o.s)&&o.s[i]||{});if(x.st==='run'){x.st='';x.msg=''}if(adjBadName(x.by)){x.by='';dirty=true}s.push(x)}
+  const names=o&&Array.isArray(o.names)?o.names.filter(v=>typeof v==='string'&&!adjBadName(v)).slice(0,8):[];
+  if(o&&Array.isArray(o.names)&&names.length!==o.names.length)dirty=true;
+  const r={names,s};if(dirty){try{localStorage.setItem(ADJ_KEY,JSON.stringify(r))}catch(e){}}
+  return r;
 }
 function adjSave(){try{localStorage.setItem(ADJ_KEY,JSON.stringify(ADJ))}catch(e){}}
 let adjDbP=null;
@@ -7298,8 +7321,8 @@ function adjBuild(){
     if((n-1)%ADJ_PER===0)g+=`<div class="adj-pph" data-pg="${(n-1)/ADJ_PER}"><b>หน้า ${(n-1)/ADJ_PER+1}</b><span>M${n}–M${Math.min(n+ADJ_PER-1,ADJ_N)}</span><i></i></div><div class="adj-grid">`;
     g+=`<div class="adj-box" data-n="${n}"><div class="adj-bt"><b class="mm">M${n}</b><span class="ii"></span><span class="nn"></span></div>`+
       `<div class="adj-frame" tabindex="0" data-n="${n}" title="ลากไฟล์ PDF ของรายงาน (หรือรูป) มาวางที่กรอบนี้ได้ · หรือคลิกกรอบแล้วกด Ctrl+V เพื่อวางรูป"><img alt="" hidden><div class="adj-ph"></div></div>`+
-      `<div class="adj-nums"><div><i>STOCK COM</i><b class="v com"></b></div><div><i>COUNT</i><b class="v cnt"></b></div><div><i>DIFF</i><b class="v dif"></b></div></div>`+
-      `<div class="adj-nm"><span>ตรวจนับโดย</span><b class="v by"></b><span class="dt"></span></div></div>`;
+      `<div class="adj-nm"><span>ตรวจนับโดย</span><b class="v by"></b><span class="dt"></span></div>`+
+      `<div class="adj-nums"><div><i>STOCK COM</i><b class="v com"></b></div><div><i>COUNT</i><b class="v cnt"></b></div><div><i>DIFF</i><b class="v dif"></b></div></div></div>`;
     if(n%ADJ_PER===0||n===ADJ_N)g+='</div>';
   }
   h+='</tbody></table>';
@@ -7345,7 +7368,7 @@ function adjBuild(){
     if(f==='item')adjSetItem(n,v);
     else if(f==='com'){s.com=adjNum(v);s.comAuto=''}
     else if(f==='cnt')s.cnt=adjNum(v);
-    else if(f==='by'){s.by=v.slice(0,60);if(s.by)ADJ.names=[s.by,...ADJ.names.filter(x=>x!==s.by)].slice(0,8)}}
+    else if(f==='by')adjSetBy(s,v)}
   function xSync(){const a=document.activeElement;if(a&&a.dataset&&a.dataset.f&&tbl.contains(a))a.value=ADJ.s[+a.dataset.n-1][a.dataset.f]||''} /* adjPaint leaves the box with the cursor alone */
   function xClear(){const rc=xRect();if(!rc)return;let k=0;
     for(let r=rc.r0;r<=rc.r1;r++)for(let c=rc.c0;c<=rc.c1;c++){const f=XC[c];if(XE[f]){xSet(r,f,'');k++}}
@@ -7406,7 +7429,7 @@ function adjBuild(){
     if(f==='item')adjSetItem(n,t.value);
     else if(f==='com'){s.com=adjNum(t.value);s.comAuto=''}
     else if(f==='cnt')s.cnt=adjNum(t.value);
-    else if(f==='by'){s.by=t.value.trim().slice(0,60);if(s.by)ADJ.names=[s.by,...ADJ.names.filter(x=>x!==s.by)].slice(0,8)}
+    else if(f==='by')adjSetBy(s,t.value);
     t.value=ADJ.s[n-1][f]||'';adjSave();adjPaintAll()});
   tbl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=+b.dataset.n;
     if(b.dataset.a==='go')adjFetch([n]);else if(b.dataset.a==='pdf'){adjPickN=n;$('#adjFile').click()}else if(b.dataset.a==='clr')adjClearSlot(n)});
@@ -7689,7 +7712,8 @@ async function adjCredFlow(j,n){
 /* ---- "ดึงตรง": the userscript st1-direct.user.js (Tampermonkey, running on THIS page) asks BI's Web Service from the browser itself (GM_xmlhttpRequest is not held back by CORS / http-vs-https),
    so there is no BI tab or window at all: the blue card in the middle of this page asks for the BI name + password and shows what arrives. The page and the script talk with postMessage in
    this same window (same origin, e.source===window). The password goes page -> script -> BI only. ---- */
-const ADJ_DIRECT_KEY='shelfLifeMonitor.adjDirectOff';
+const ADJ_DIRECT_KEY='shelfLifeMonitor.adjDirectOff',ADJ_DRHIDE_KEY='shelfLifeMonitor.adjDrHide';
+const adjDrHidden=()=>{try{return localStorage.getItem(ADJ_DRHIDE_KEY)==='1'}catch(e){return false}};
 const adjDirectOff=()=>{try{return localStorage.getItem(ADJ_DIRECT_KEY)==='1'}catch(e){return false}};
 const adjDirectOn=()=>!!adjDirect&&!adjDirectOff();
 const adjDirectPost=m=>{try{window.postMessage(m,location.origin)}catch(e){}};
@@ -7698,9 +7722,10 @@ function adjDrPaint(){
   let us='#';try{us=new URL('st1-direct.user.js',location.href).href}catch(e){}
   const off=adjDirectOff();
   el.classList.toggle('need',!adjDirect);
-  if(!adjDirect)el.innerHTML=`<span><b>อยากให้กดค้นหาแล้วขึ้นกรอบสีฟ้ากลางหน้านี้เลย ไม่เปิดแท็บ BI?</b> ติดตั้งสคริปต์ดึงตรง 1 ครั้ง →</span><a class="lk" href="${esc(us)}" target="_blank" rel="noopener">ติดตั้งสคริปต์ดึงตรง</a><span class="muted small">กด Install ใน Tampermonkey แล้วกด Ctrl+F5 ที่หน้านี้ (ถ้ายังไม่ได้ติดตั้ง ปุ่ม ค้นหาทั้งหมด ยังใช้หน้าต่าง BI แบบเดิม)</span>`;
-  else if(off)el.innerHTML=`<span class="adj-bmstate">ปิดดึงตรงอยู่ · ตอนนี้ใช้หน้าต่าง BI</span><button type="button" class="btn sm" data-a="on">เปิดดึงตรง</button>`;
-  else el.innerHTML=`<span class="adj-bmstate ok">✓ ดึงตรง · ไม่เปิดแท็บ BI</span><span class="muted small">กด ค้นหาทั้งหมด แล้วกรอบสีฟ้าขึ้นกลางหน้านี้ (สคริปต์ v${esc(adjDirect)})</span><button type="button" class="btn sm" data-a="off" title="ไปใช้วิธีเปิดหน้าต่าง BI แบบเดิม">ใช้หน้าต่าง BI แทน</button>`;
+  if(!adjDirect)el.innerHTML=`<span><b>อยากให้กดค้นหาแล้วขึ้นกรอบสีฟ้ากลางหน้านี้เลย ไม่เปิดแท็บ BI?</b> ติดตั้งสคริปต์ดึงตรง 1 ครั้ง →</span><a class="lk" href="${esc(us)}" target="_blank" rel="noopener">ติดตั้งสคริปต์ดึงตรง</a><span class="muted small">กด Install ใน Tampermonkey แล้วกด Ctrl+F5 ที่หน้านี้ (ถ้ายังไม่ได้ติดตั้ง ปุ่ม ค้นหาทั้งหมด ยังใช้หน้าต่าง BI แบบเดิม)</span><button type="button" class="adj-x" data-a="hide" title="ซ่อนกรอบนี้ (เปิดกลับด้วยปุ่ม ⓘ ข้างชื่อหัวข้อ)">ซ่อน ✕</button>`;
+  else if(off)el.innerHTML=`<span class="adj-bmstate">ปิดดึงตรงอยู่ · ตอนนี้ใช้หน้าต่าง BI</span><button type="button" class="btn sm" data-a="on">เปิดดึงตรง</button><button type="button" class="adj-x" data-a="hide" title="ซ่อนกรอบนี้ (เปิดกลับด้วยปุ่ม ⓘ ข้างชื่อหัวข้อ)">ซ่อน ✕</button>`;
+  else el.innerHTML=`<span class="adj-bmstate ok">✓ ดึงตรง · ไม่เปิดแท็บ BI</span><span class="muted small">กด ค้นหาทั้งหมด แล้วกรอบสีฟ้าขึ้นกลางหน้านี้ (สคริปต์ v${esc(adjDirect)})</span><button type="button" class="btn sm" data-a="off" title="ไปใช้วิธีเปิดหน้าต่าง BI แบบเดิม">ใช้หน้าต่าง BI แทน</button><button type="button" class="adj-x" data-a="hide" title="ซ่อนกรอบนี้ (เปิดกลับด้วยปุ่ม ⓘ ข้างชื่อหัวข้อ)">ซ่อน ✕</button>`;
+  el.hidden=adjDrHidden();$('#adjDrTog').classList.toggle('on',!el.hidden);
   $('#adjBm0').hidden=adjDirectOn();const ws=document.querySelector('.adj-ws');if(ws)ws.hidden=adjDirectOn()}
 async function adjFetchDirect(list){
   const to=adjToDate(),from=new Date(to.getFullYear(),to.getMonth(),to.getDate()-ADJ_DAYS),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -7863,17 +7888,18 @@ function adjPrint(){
 html,body{margin:0;background:#fff}body{font:12.5px/1.3 Tahoma,Sarabun,"Segoe UI",sans-serif;color:#000}
 .pg{width:285mm;height:197mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}
 h1{margin:0 0 2.5mm;text-align:center;font:800 21px/1.15 Tahoma,Sarabun,sans-serif}
-.g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4mm 8mm}
-.b{display:flex;flex-direction:column;min-height:0}
-.fr{flex:1;min-height:0;border:2.4px solid #000;padding:1.6mm;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
-.fr img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4mm 8mm}
+.b{display:flex;flex-direction:column;min-height:0;min-width:0;width:100%;height:100%;overflow:hidden}
+.fr{flex:1 1 0;min-height:0;min-width:0;position:relative;border:2.4px solid #000;padding:1.6mm;overflow:hidden}
+.fr img{position:absolute;left:1.6mm;top:1.6mm;width:calc(100% - 3.2mm);height:calc(100% - 3.2mm);object-fit:contain;object-position:center top;display:block}
 .f{display:flex;align-items:flex-end;gap:2.2mm;font-weight:700;margin-top:2.4mm;padding:0 5mm;white-space:nowrap}
 .v{flex:1;min-width:0;border-bottom:1px dashed #333;text-align:center;font-weight:800;min-height:15px;overflow:hidden;text-overflow:ellipsis}
 .v.ok{color:#1f7a45}.v.bad{color:#c62828}.nm{flex:1.6}.dt{margin-left:6mm}</style></head>
 <body>${pages.map(p=>`<div class="pg"><h1>Adjust_Daily_StockMovement_Store</h1><div class="g">${[0,1,2,3].map(k=>box(p*ADJ_PER+k)).join('')}</div></div>`).join('')}</body></html>`);
 }
 $('#adjGo').onclick=adjGoAll;
-$('#adjDr').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;try{localStorage.setItem(ADJ_DIRECT_KEY,b.dataset.a==='off'?'1':'0')}catch(x){}adjDrPaint();toast(b.dataset.a==='off'?'ต่อไปกด ค้นหาทั้งหมด จะเปิดหน้าต่าง BI แบบเดิม':'เปิดดึงตรงแล้ว — กด ค้นหาทั้งหมด กรอบสีฟ้าจะขึ้นกลางหน้านี้',3500)};
+$('#adjDrTog').onclick=()=>{try{localStorage.setItem(ADJ_DRHIDE_KEY,adjDrHidden()?'0':'1')}catch(x){}adjDrPaint()};
+$('#adjDr').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='hide'){try{localStorage.setItem(ADJ_DRHIDE_KEY,'1')}catch(x){}adjDrPaint();toast('ซ่อนแล้ว — เปิดกลับได้ที่ปุ่ม ⓘ ข้างชื่อหัวข้อ',3000);return}try{localStorage.setItem(ADJ_DIRECT_KEY,b.dataset.a==='off'?'1':'0')}catch(x){}adjDrPaint();toast(b.dataset.a==='off'?'ต่อไปกด ค้นหาทั้งหมด จะเปิดหน้าต่าง BI แบบเดิม':'เปิดดึงตรงแล้ว — กด ค้นหาทั้งหมด กรอบสีฟ้าจะขึ้นกลางหน้านี้',3500)};
 $('#adjBmOn').onchange=e=>{try{localStorage.setItem(ADJ_BM_KEY,e.target.checked?'1':'0')}catch(x){}adjBmPaint()};
 $('#adjSetupBtn').onclick=()=>{adjSetupOpen=$('#adjBmBox').hidden;adjBmPaint()};
 /* the button is for dragging to the Favorites bar; a click here would only run it on this page */
@@ -7896,7 +7922,7 @@ $('#adjTo').onchange=e=>{const v=e.target.value,t=adjYmd(new Date());adjTo=/^\d{
   ['dragleave','drop'].forEach(ev=>sec.addEventListener(ev,e=>{if(ev==='dragleave'&&sec.contains(e.relatedTarget))return;dz.classList.remove('over')}));
   sec.addEventListener('drop',e=>{if(!has(e)||e.target.closest('.adj-frame'))return;e.preventDefault();const fs=[...(e.dataTransfer.files||[])];if(fs.length)adjFilesIn(fs)})})();
 $('#adjFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&adjPickN)adjFileIn(adjPickN,f)};
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.tab);if(b.dataset.tab==='dash')renderDash();if(b.dataset.tab==='add'||b.dataset.tab==='nbs'||b.dataset.tab==='oos')loadMakroData();if(b.dataset.tab==='shr'||b.dataset.tab==='neg'||b.dataset.tab==='dms')loadMakroImages();if(['oos','shr','neg','dms'].includes(b.dataset.tab))loadItemBarcodes();if(b.dataset.tab==='nbs')renderNbs();if(b.dataset.tab==='oos')renderOos();if(b.dataset.tab==='shr')renderShr();if(b.dataset.tab==='neg'||b.dataset.tab==='dms')renderIlt(b.dataset.tab);
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.tab)return;try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.tab);if(b.dataset.tab==='dash')renderDash();if(b.dataset.tab==='add'||b.dataset.tab==='nbs'||b.dataset.tab==='oos')loadMakroData();if(b.dataset.tab==='shr'||b.dataset.tab==='neg'||b.dataset.tab==='dms')loadMakroImages();if(['oos','shr','neg','dms'].includes(b.dataset.tab))loadItemBarcodes();if(b.dataset.tab==='nbs')renderNbs();if(b.dataset.tab==='oos')renderOos();if(b.dataset.tab==='shr')renderShr();if(b.dataset.tab==='neg'||b.dataset.tab==='dms')renderIlt(b.dataset.tab);
   if(b.dataset.tab==='adj'){renderAdj();Promise.resolve(loadMakroData()).then(()=>{if(!$('#t-adj').hidden)adjPaintAll()}).catch(()=>{})}};
 if(onMakroSite()){$('#appLogo').hidden=false;$('#backMf').hidden=false;$('#mfBox').hidden=false;renderMfStatus()}
 /* came from Makro Finder in this tab → go back in history so its page/search state is kept */
@@ -7919,6 +7945,11 @@ function fitTabs(){
 try{let raf=0;const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitTabs)};
   window.addEventListener('resize',go);window.addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
   new MutationObserver(go).observe($('#tabs'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});go()}catch(e){}
+/* the top band (logo, title, big Julian) can be hidden; the tool bar stays and its small Julian chip is always shown; the choice is remembered in this browser */
+(()=>{const K='shelfLifeMonitor.hdrOff';let off=false;try{off=localStorage.getItem(K)==='1'}catch(e){}
+  const apply=()=>{document.body.classList.toggle('hdr-off',off);$('#hdrShow').hidden=!off;$('#jmini').setAttribute('aria-hidden',off?'false':'true');try{localStorage.setItem(K,off?'1':'0')}catch(e){}window.dispatchEvent(new Event('resize'))}; /* the tab-bar fitting and the pinned offsets measure again */
+  $('#hdrHide').onclick=()=>{off=true;apply()};$('#hdrShow').onclick=()=>{off=false;apply()};
+  if(off)apply()})();
 /* compact Julian in the pinned tab bar once the big badge scrolls away */
 try{new IntersectionObserver(([en])=>$('#jmini').classList.toggle('show',!en.isIntersecting),{threshold:0}).observe(document.querySelector('.jbadge'))}catch(e){$('#jmini').classList.add('show')}
 /* camera barcode scan — ONE scanner for every place in this app (Monitor item, Item NBS, and the search / Item No box of every list page). It works exactly like Makro Finder's own scanner (same ZXing build and settings): continuous focus, a rotated-frame retry for barcodes held sideways, a code is accepted only after two identical reads in a row, and the QR links printed on shelf tags are skipped. Makro Finder itself is a separate app and is not touched here */
