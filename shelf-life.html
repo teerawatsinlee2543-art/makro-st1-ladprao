@@ -1843,7 +1843,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
     <div class="adj-xl" id="adjTbl"></div>
     <datalist id="adjNames"></datalist>
     <div class="adj-sum" id="adjSum"></div>
-    <div class="adj-hint"><b>ดึงอัตโนมัติ:</b> ใส่หรือวางเลข Item แล้วถ้า<b>ชื่อสินค้าขึ้น</b> ระบบจะดึงรายงานให้เอง (ไม่ต้องกดอะไร · Item ที่ไม่พบชื่อจะไม่ดึง กด ↻ ที่แถวนั้นถ้าต้องการ) · วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้ง วางที่ช่อง Item ของ M1) · ใช้เหมือน Excel: ลากเลือกหลายช่อง · Ctrl+C คัดลอก · Ctrl+V วางหลายแถว/หลายคอลัมน์ (วางจาก Excel ได้เลย) · Delete ล้าง · ลูกศร / Enter / Tab เลื่อนช่อง · คลิก M1, M2… เลือกทั้งแถว</div>
+    <div class="adj-hint"><b>ดึงอัตโนมัติ:</b> ใส่หรือวางเลข Item แล้วถ้า<b>ชื่อสินค้าขึ้น</b> ระบบจะดึงรายงานให้เองทันที (ไม่ต้องกดอะไร) · ถ้าชื่อไม่ขึ้น (ไม่มีในรายการสินค้า) กด Enter / Tab หรือวางเลข ระบบก็ดึงให้ · วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้ง วางที่ช่อง Item ของ M1) · ใช้เหมือน Excel: ลากเลือกหลายช่อง · Ctrl+C คัดลอก · Ctrl+V วางหลายแถว/หลายคอลัมน์ (วางจาก Excel ได้เลย) · Delete ล้าง · ลูกศร / Enter / Tab เลื่อนช่อง · คลิก M1, M2… เลือกทั้งแถว</div>
     <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ดึงผ่านหน้า BI (วิธีเก่า): สคริปต์ BIP ใน Tampermonkey รุ่น 2.1 ขึ้นไป · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
     <p class="muted small adj-how">วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง M1–M24 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b> (หน้าละ 4 ช่อง พิมพ์เฉพาะหน้าที่มีรูปรายงานที่ดึงมาแล้ว)</p>
     <div class="adj-drop" id="adjDrop"><b>ไม่ต้องตั้งค่าอะไรเลย (ทำเอง 2 ขั้น):</b> ① <a id="adjOpenBi" href="#" target="_blank" rel="noopener">เปิดรายงานใน BI</a> ใส่ Item แล้วบันทึกรายงานเป็นไฟล์ PDF (ทีละ Item) <span id="adjDropLinks"></span> ② ลากไฟล์ PDF <b>ทั้งหมดทีเดียว</b> มาวางในกรอบนี้ (หรือ <button type="button" class="btn sm" id="adjDropPick">เลือกไฟล์ PDF…</button>) — หน้านี้อ่านเลข Item ในไฟล์แล้วใส่ช่องที่ตรงกันให้เอง พร้อมรูป ชื่อสินค้า และ COM</div>
@@ -7315,7 +7315,7 @@ function adjStat(cls,txt){const e=$('#adjStat');if(!e)return;e.hidden=!txt;e.cla
 function adjBuild(){
   if(adjBuilt)return;adjBuilt=true;
   /* the input panel is a sheet like the Excel file: one row per M, cells Item / Name / COM / COUNT / DIFF / ตรวจนับโดย (Item, COM, COUNT, ตรวจนับโดย are typed; Name and DIFF are filled in) */
-  let h='<table class="adj-t"><colgroup><col style="width:40px"><col style="width:84px"><col><col style="width:70px"><col style="width:70px"><col style="width:64px"><col style="width:88px"><col style="width:62px"></colgroup>'+
+  let h='<table class="adj-t"><colgroup><col style="width:50px"><col style="width:84px"><col><col style="width:70px"><col style="width:70px"><col style="width:64px"><col style="width:88px"><col style="width:62px"></colgroup>'+
     '<thead><tr><th></th><th class="h f">Item</th><th class="h">Name</th><th class="h">COM</th><th class="h">COUNT</th><th class="h">DIFF</th><th class="h">ตรวจนับโดย</th><th></th></tr></thead><tbody>',g='';
   for(let n=1;n<=ADJ_N;n++){
     h+=`<tr class="adj-tr empty" data-n="${n}"><th class="mc" title="คลิกเพื่อเลือกทั้งแถว M${n}">M${n}</th>`+
@@ -7469,16 +7469,16 @@ function adjPaint(n){
   const nm=s.name||adjCatName(s.item),p=adjPng[i],df=adjDiff(s);
   /* the Name cell doubles as the row's status: the product name, or "กำลังดึง…" / the reason it failed */
   const nc=tr.querySelector('td[data-c="1"]');
-  const au=adjAutoActive(),nf=!!s.item&&!nm&&au&&adjCatReady(); /* auto is on, the item list is here and has no such Item: not fetched by itself */
-  nc.innerHTML=s.st==='run'?`<span class="adj-msg run">⏳ ${esc(s.msg||'กำลังดึง…')}</span>`:s.st==='err'?`<span class="adj-msg err">✗ ${esc(s.msg||'ไม่สำเร็จ')}</span>`:nm?esc(nm):s.item?(nf?'<span class="m">ไม่พบชื่อ · กด ↻ ดึงเอง</span>':'<span class="m">ชื่อมากับรายงาน</span>'):'';
-  nc.title=s.st==='run'||s.st==='err'?(s.msg||''):nf?'ไม่พบเลข Item นี้ในรายการสินค้า — ระบบจึงไม่ดึงให้เอง (ตรวจเลขอีกครั้ง) · ถ้าแน่ใจว่าถูก กดปุ่ม ↻ ท้ายแถวเพื่อดึงเอง':(nm||'');
+  const au=adjAutoActive();
+  nc.innerHTML=s.st==='run'?`<span class="adj-msg run">⏳ ${esc(s.msg||'กำลังดึง…')}</span>`:s.st==='err'?`<span class="adj-msg err">✗ ${esc(s.msg||'ไม่สำเร็จ')}</span>`:nm?esc(nm):s.item?'<span class="m">ชื่อมากับรายงาน</span>':'';
+  nc.title=s.st==='run'||s.st==='err'?(s.msg||''):(nm||'');
   const dc=tr.querySelector('.adj-diff');dc.textContent=df===''?'':adjFix(df);dc.className='adj-diff'+(df===''?'':adjBad(df)?' bad':' ok');
   tr.className='adj-tr '+(s.st==='run'?'run':s.st==='err'?'err':p?'ok':s.item?'wait':'empty');
   tr.querySelector('[data-a="go"]').disabled=!s.item;tr.querySelector('[data-a="clr"]').disabled=!(s.item||p);
   const img=bx.querySelector('img'),ph=bx.querySelector('.adj-ph');
   if(p){if(img.getAttribute('src')!==p)img.src=p;img.hidden=false;ph.hidden=true}
   else{img.removeAttribute('src');img.hidden=true;ph.hidden=false;
-    ph.innerHTML=s.st==='run'?'<b>กำลังดึงรายงาน…</b>':s.item?(au&&s.st!=='err'?(nf?`Item <b>${esc(s.item)}</b> ไม่พบชื่อสินค้านี้ในรายการ<br>ตรวจเลขอีกครั้ง · หรือกด ↻ ที่แถว M${n} เพื่อดึงเอง`:`Item <b>${esc(s.item)}</b> รอดึงอัตโนมัติ<br>หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`):`Item <b>${esc(s.item)}</b> รอค้นหา<br>กด ค้นหาทั้งหมด · หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`):`ว่าง — ใส่เลข Item ที่ช่อง M${n}`}
+    ph.innerHTML=s.st==='run'?'<b>กำลังดึงรายงาน…</b>':s.item?(au&&s.st!=='err'?`Item <b>${esc(s.item)}</b> รอดึงอัตโนมัติ<br>หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`:`Item <b>${esc(s.item)}</b> รอค้นหา<br>กด ค้นหาทั้งหมด · หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`):`ว่าง — ใส่เลข Item ที่ช่อง M${n}`}
   bx.querySelector('.ii').textContent=s.item||'';bx.querySelector('.nn').textContent=nm||'';bx.classList.toggle('empty',!s.item&&!p);
   bx.classList.toggle('pic',!!p);const fr=bx.querySelector('.adj-frame');fr.title=p?'คลิกเพื่อซูมดูรูปรายงานให้ใหญ่ (ตรวจว่าข้อมูลถูกต้อง) · ลากไฟล์ใหม่มาวางทับเพื่อเปลี่ยนรูป':'ลากไฟล์ PDF ของรายงาน (หรือรูป) มาวางที่กรอบนี้ได้ · หรือคลิกกรอบแล้วกด Ctrl+V เพื่อวางรูป';
   bx.querySelector('.v.com').textContent=adjFix(s.com);bx.querySelector('.v.cnt').textContent=adjFix(s.cnt);
@@ -7561,11 +7561,9 @@ function adjClearSlot(n,quiet){const by=ADJ.s[n-1].by;ADJ.s[n-1]=Object.assign(a
 const ADJ_AUTO_KEY='shelfLifeMonitor.adjAuto';
 function adjAutoOn(){try{return localStorage.getItem(ADJ_AUTO_KEY)!=='0'}catch(e){return true}}
 function adjAutoActive(){return adjAutoOn()&&adjDirectOn()&&!adjAutoHold}
-function adjCatReady(){try{return!!(MF.items&&MF.items.size)}catch(e){return false}}
 function adjAutoElig(n){const s=ADJ.s[n-1];
   if(!s||!s.item||adjPng[n-1]||s.st)return false;
-  if(adjCatName(s.item)||s.name)return true;
-  return!adjCatReady()&&/^\d{4,8}$/.test(s.item)} /* the name is the proof it is a real Item; with no item list on this device nothing can be checked, so a plain Item number goes */
+  return true} /* a name in the item list = typing is taken after a short pause; an Item the list does not know (it is not complete) is fetched when the person commits it (Enter / Tab / paste) */
 function adjAutoPaint(){
   const b=$('#adjAuto');if(!b)return;
   const has=adjDirectOn(),on=adjAutoOn();
@@ -7574,7 +7572,7 @@ function adjAutoPaint(){
   b.title=!has?'ติดตั้งสคริปต์ดึงตรง (กรอบด้านบน) 1 ครั้ง แล้วใส่เลข Item ระบบจะดึงรายงานให้เองเมื่อชื่อสินค้าขึ้น'
     :!on?'ปิดอยู่ — ต้องกด ค้นหาทั้งหมด เอง · กดเพื่อเปิด'
     :adjAutoHold?'พักอยู่: '+adjAutoHold+' — กดเพื่อให้ดึงอัตโนมัติต่อ (หรือกด ค้นหาทั้งหมด)'
-    :'ใส่หรือวางเลข Item แล้วเมื่อชื่อสินค้าขึ้น ระบบจะดึงรายงานให้เอง · Item ที่ไม่พบชื่อจะไม่ดึง (กด ↻ ที่แถวนั้น) · กดเพื่อปิด'}
+    :'ใส่หรือวางเลข Item แล้วเมื่อชื่อสินค้าขึ้น ระบบจะดึงรายงานให้เอง (ชื่อไม่ขึ้น: กด Enter / Tab หรือวางเลข ก็ดึงให้) · กดเพื่อปิด'}
 function adjAutoAdd(n,ms){
   if(!adjAutoOn()||!adjDirectOn())return;
   if(adjAutoHold){if(!adjAutoTold){adjAutoTold=true;toast('ดึงอัตโนมัติพักอยู่ ('+adjAutoHold+') — กดปุ่ม ⏸ ข้างปุ่ม ล้างทั้งหมด เพื่อเริ่มใหม่ หรือกด ค้นหาทั้งหมด',6000)}return}
