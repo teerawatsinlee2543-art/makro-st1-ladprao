@@ -7306,7 +7306,7 @@ function adjStat(cls,txt){const e=$('#adjStat');if(!e)return;e.hidden=!txt;e.cla
 function adjBuild(){
   if(adjBuilt)return;adjBuilt=true;
   /* the input panel is a sheet like the Excel file: one row per M, cells Item / Name / COM / COUNT / DIFF / ตรวจนับโดย (Item, COM, COUNT, ตรวจนับโดย are typed; Name and DIFF are filled in) */
-  let h='<table class="adj-t"><colgroup><col style="width:40px"><col style="width:84px"><col><col style="width:70px"><col style="width:70px"><col style="width:64px"><col style="width:88px"><col style="width:84px"></colgroup>'+
+  let h='<table class="adj-t"><colgroup><col style="width:40px"><col style="width:84px"><col><col style="width:70px"><col style="width:70px"><col style="width:64px"><col style="width:88px"><col style="width:62px"></colgroup>'+
     '<thead><tr><th></th><th class="h f">Item</th><th class="h">Name</th><th class="h">COM</th><th class="h">COUNT</th><th class="h">DIFF</th><th class="h">ตรวจนับโดย</th><th></th></tr></thead><tbody>',g='';
   for(let n=1;n<=ADJ_N;n++){
     h+=`<tr class="adj-tr empty" data-n="${n}"><th class="mc" title="คลิกเพื่อเลือกทั้งแถว M${n}">M${n}</th>`+
@@ -7316,7 +7316,7 @@ function adjBuild(){
       `<td class="c" data-c="3"><input data-n="${n}" data-f="cnt" inputmode="decimal" autocomplete="off" aria-label="COUNT M${n}"></td>`+
       `<td class="c" data-c="4" tabindex="-1"><span class="adj-diff"></span></td>`+
       `<td class="c" data-c="5"><input data-n="${n}" data-f="by" list="adjNames" autocomplete="off" aria-label="ตรวจนับโดย M${n}"></td>`+
-      `<td class="a"><button type="button" class="xb" tabindex="-1" data-a="go" data-n="${n}" title="ดึงรายงานของช่องนี้ (ใหม่)">↻</button><button type="button" class="xb" tabindex="-1" data-a="pdf" data-n="${n}" title="ใส่ไฟล์ PDF ของรายงาน (หรือรูป) ให้ช่องนี้เอง">PDF</button><button type="button" class="xb del" tabindex="-1" data-a="clr" data-n="${n}" title="ล้างช่องนี้ (ชื่อผู้ตรวจนับยังอยู่)">✕</button></td></tr>`;
+      `<td class="a"><button type="button" class="xb" tabindex="-1" data-a="go" data-n="${n}" title="ดึงรายงานของช่องนี้ (ใหม่)">↻</button><button type="button" class="xb del" tabindex="-1" data-a="clr" data-n="${n}" title="ล้างช่องนี้ (ชื่อผู้ตรวจนับยังอยู่)">✕</button></td></tr>`;
     /* the display: A4 sheets of 4 boxes; a box = header (M, Item, name) + the report picture + Stock Com / Count / Diff + who counted */
     if((n-1)%ADJ_PER===0)g+=`<div class="adj-pph" data-pg="${(n-1)/ADJ_PER}"><b>หน้า ${(n-1)/ADJ_PER+1}</b><span>M${n}–M${Math.min(n+ADJ_PER-1,ADJ_N)}</span><i></i></div><div class="adj-grid">`;
     g+=`<div class="adj-box" data-n="${n}"><div class="adj-bt"><b class="mm">M${n}</b><span class="ii"></span><span class="nn"></span></div>`+
@@ -7432,7 +7432,7 @@ function adjBuild(){
     else if(f==='by')adjSetBy(s,t.value);
     t.value=ADJ.s[n-1][f]||'';adjSave();adjPaintAll()});
   tbl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const n=+b.dataset.n;
-    if(b.dataset.a==='go')adjFetch([n]);else if(b.dataset.a==='pdf'){adjPickN=n;$('#adjFile').click()}else if(b.dataset.a==='clr')adjClearSlot(n)});
+    if(b.dataset.a==='go')adjFetch([n]);else if(b.dataset.a==='clr')adjClearSlot(n)});
   /* a report saved as PDF (or a picture) dropped on a box, or a picture pasted into a clicked box */
   grid.addEventListener('dragover',e=>{const f=e.target.closest('.adj-frame');if(!f)return;e.preventDefault();f.classList.add('drop')});
   grid.addEventListener('dragleave',e=>{const f=e.target.closest('.adj-frame');if(f&&!f.contains(e.relatedTarget))f.classList.remove('drop')});
@@ -7664,7 +7664,7 @@ function adjPgFinal(j,reason,kind){
     :j.authBad?`BI ไม่รับชื่อผู้ใช้${j.user?' «'+j.user+'»':''} กับรหัสผ่านที่ส่งไป — ตรวจให้ตรงกับที่ใช้เข้า BI (ถ้าชื่อนี้ไม่ใช่ของคุณ เบราว์เซอร์อาจเติมชื่อ/รหัสเก่าที่จำไว้ให้) แล้วกด ค้นหาทั้งหมด อีกครั้ง (ใส่ผิดหลายครั้ง บัญชี BI อาจถูกล็อก)`
     :reason?reason
     :j.ok===n?'รูป ชื่อสินค้า และ COM เข้าช่องแล้ว — กรอก COUNT กับชื่อผู้ตรวจนับ แล้วกด พิมพ์ A4'
-    :'ดูเหตุผลของแต่ละแถวในช่อง Name (ตัวแดง) แล้วกดปุ่ม ↻ ของแถวนั้นเพื่อลองใหม่ (หรือใส่ไฟล์ PDF ด้วยปุ่ม PDF)';
+    :'ดูเหตุผลของแต่ละแถวในช่อง Name (ตัวแดง) แล้วกดปุ่ม ↻ ของแถวนั้นเพื่อลองใหม่ (หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบรูปฝั่งซ้าย)';
   adjPgPaint();
   if(adjPgHide&&adjPgHide===j.id)toast(`ดึง Movement Stock: ได้ ${j.ok}/${n} รายการ`,4000);
   else if(j.ok===n&&!reason&&!kind)adjPgTm=setTimeout(()=>{if(adjPgJob===j){adjPgHide=j.id;adjPgBuild().hidden=true}},5000); /* everything arrived: the card goes away by itself */
@@ -7826,12 +7826,12 @@ function adjEnd(reason,kind){
   j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='err';s.msg=kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า':kind==='none'?'ไม่มีสคริปต์ BIP ทำงานในหน้าต่าง BI':reason||'BI ไม่ได้ส่งรายงานกลับมา'}});
   adjSave();adjPaintAll();adjPgFinal(j,reason,kind);
   const n=j.list.length;
-  if(kind==='none'&&j.bm)adjStat('err','รอ 4 นาทีแล้วแท็บ BI ยังไม่ตอบกลับ — ไม่มีสคริปต์ทำงานในแท็บนั้น: ยังไม่ได้ติดตั้ง Tampermonkey (วิธี A) · ยังไม่ได้กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI (วิธี B) · หรือแท็บถูกปิด — ดูวิธีทำใต้ตาราง แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
-  else if(kind==='none')adjStat('err',(/\bEdg\//.test(navigator.userAgent)?'หน้านี้เปิดอยู่ใน Microsoft Edge · ถ้า Tampermonkey ติดตั้งไว้ใน Chrome ให้เปิดหน้านี้ใน Google Chrome แทน แล้วทำตามข้างล่าง · ':'')+'หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP รุ่น 1.7 (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ยังเป็นรุ่นเก่า · ปิดอยู่ · หรือเบราว์เซอร์นี้ไม่มี Tampermonkey — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
+  if(kind==='none'&&j.bm)adjStat('err','รอ 4 นาทีแล้วแท็บ BI ยังไม่ตอบกลับ — ไม่มีสคริปต์ทำงานในแท็บนั้น: ยังไม่ได้ติดตั้ง Tampermonkey (วิธี A) · ยังไม่ได้กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI (วิธี B) · หรือแท็บถูกปิด — ดูวิธีทำใต้ตาราง แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ลากไฟล์รายงาน (PDF) มาวางที่กรอบรูปได้');
+  else if(kind==='none')adjStat('err',(/\bEdg\//.test(navigator.userAgent)?'หน้านี้เปิดอยู่ใน Microsoft Edge · ถ้า Tampermonkey ติดตั้งไว้ใน Chrome ให้เปิดหน้านี้ใน Google Chrome แทน แล้วทำตามข้างล่าง · ':'')+'หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP รุ่น 1.7 (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ยังเป็นรุ่นเก่า · ปิดอยู่ · หรือเบราว์เซอร์นี้ไม่มี Tampermonkey — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ลากไฟล์รายงาน (PDF) มาวางที่กรอบรูปได้');
   else if(kind==='old')adjStat('err','หน้าต่าง BI มีสคริปต์ BIP รุ่นเก่า (ยังไม่รู้จักการดึงรายงานให้แท็บนี้) — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update ใน Tampermonkey แล้วกด ค้นหาทั้งหมด อีกครั้ง');
   else if(reason)adjStat('err',`${reason} · ได้ ${j.ok}/${n} รายการ — กด ค้นหาทั้งหมด เพื่อลองใหม่`);
   else if(j.ok===n)adjStat('ok',`ดึงครบ ${n} รายการแล้ว · รูป ชื่อสินค้า และ COM เข้าช่องแล้ว — กรอก COUNT กับชื่อผู้ตรวจนับ แล้วกด พิมพ์ A4`);
-  else adjStat('warn',`ได้ ${j.ok}/${n} รายการ · แถวที่ไม่สำเร็จดูเหตุผลในช่อง Name (ตัวแดง) แล้วกดปุ่ม ↻ ของแถวนั้นเพื่อลองใหม่ (หรือใส่ไฟล์ PDF ด้วยปุ่ม PDF)`);
+  else adjStat('warn',`ได้ ${j.ok}/${n} รายการ · แถวที่ไม่สำเร็จดูเหตุผลในช่อง Name (ตัวแดง) แล้วกดปุ่ม ↻ ของแถวนั้นเพื่อลองใหม่ (หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบรูปฝั่งซ้าย)`);
 }
 async function adjOnMsg(d){
   const j=adjJob;if(!j||d.id!==j.id)return;
