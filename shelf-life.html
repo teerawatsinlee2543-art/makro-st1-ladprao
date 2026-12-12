@@ -1436,6 +1436,8 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 .adj-bmcol ol{margin:4px 0 0;padding-left:20px;line-height:2.1}
 .btn.adj-step{display:inline-block;text-decoration:none;font-weight:700}
 .adj-ws{margin:8px 0 0;line-height:1.7}
+.adj-drop{margin:10px 0 0;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;font-size:13.5px;line-height:1.9;color:var(--ink)}
+.adj-drop.over{border-color:var(--accent);background:var(--card)}
 .adj-bmbtn{display:inline-block;padding:5px 14px;border-radius:8px;background:#1f7a45;color:#fff;font-weight:700;text-decoration:none;cursor:grab;user-select:none}
 .adj-opts input[type=date]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .btn.adj-go{background:#1f7a45;border-color:#1f7a45;color:#fff;font-size:16px;padding:9px 22px}
@@ -1713,10 +1715,12 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
       <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· Daily Stock Movement 14 วัน · 4 รายการ → ใบตรวจนับ A4</span></h2>
       <span class="row w"><button type="button" class="btn adj-go" id="adjGo">ค้นหาทั้งหมด</button><button type="button" class="btn pri" id="adjPrint">พิมพ์ A4</button><button type="button" class="btn danger" id="adjClear">ล้างทั้งหมด</button></span>
     </div>
-    <p class="muted small adj-how">วางเลข Item ได้ทีเดียว 4 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วกด <b>ค้นหาทั้งหมด</b> → หน้า BI เปิดขึ้นและดึงรายงานให้เอง (ต้องมีสคริปต์ในหน้า BI ก่อน: ตั้งค่าครั้งเดียวตามกรอบสีเหลืองข้างล่าง): รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง 1–4 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b></p>
+    <p class="muted small adj-how">วางเลข Item ได้ทีเดียว 4 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง 1–4 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b></p>
+    <div class="adj-drop" id="adjDrop"><b>ไม่ต้องตั้งค่าอะไรเลย (ทำเอง 2 ขั้น):</b> ① <a id="adjOpenBi" href="#" target="_blank" rel="noopener">เปิดรายงานใน BI</a> ใส่ Item แล้วบันทึกรายงานเป็นไฟล์ PDF (ทีละ Item) <span id="adjDropLinks"></span> ② ลากไฟล์ PDF <b>ทั้งหมดทีเดียว</b> มาวางในกรอบนี้ (หรือ <button type="button" class="btn sm" id="adjDropPick">เลือกไฟล์ PDF…</button>) — หน้านี้อ่านเลข Item ในไฟล์แล้วใส่ช่องที่ตรงกันให้เอง พร้อมรูป ชื่อสินค้า และ COM</div>
     <div class="adj-bm" id="adjBm0">
       <div class="adj-bmhead">
-        <label><input type="checkbox" id="adjBmOn"> <b>เบราว์เซอร์นี้ยังไม่มี Tampermonkey</b> (เช่น Microsoft Edge)</label>
+        <b>ตัวเลือก · ให้ปุ่ม ค้นหาทั้งหมด ดึงเองอัตโนมัติ (ตั้งค่า 1 ครั้ง)</b>
+        <label><input type="checkbox" id="adjBmOn"> เบราว์เซอร์นี้ยังไม่มี Tampermonkey (เช่น Microsoft Edge)</label>
         <span class="adj-bmstate" id="adjBmState"></span>
         <button type="button" class="btn sm" id="adjSetupBtn">แสดง / ซ่อนวิธีตั้งค่า</button>
       </div>
@@ -1750,6 +1754,7 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
   </div>
   <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-grid" id="adjGrid"></div></div>
   <input type="file" id="adjFile" accept=".pdf,application/pdf,image/*" hidden>
+  <input type="file" id="adjFiles" accept=".pdf,application/pdf" multiple hidden>
 </section>
 
 <!-- PRODUCTS -->
@@ -7231,7 +7236,14 @@ function adjPaintAll(){
   const f=ADJ.s.filter(s=>s.item),c=f.filter(s=>s.cnt!=='').length,b=f.filter(s=>adjBad(adjDiff(s))).length;
   $('#adjSum').textContent=`สรุป: นับแล้ว ${c} / ${f.length} รายการ   |   Diff ไม่เป็น 0 : ${b} รายการ`;
   $('#adjNames').innerHTML=ADJ.names.map(x=>`<option value="${esc(x)}">`).join('');
+  adjDropLinks();
 }
+/* no-setup helper: one link per Item that asks BI for the report as a PDF straight away (same address the BI-window script uses); if BI shows the PDF, save it and drop it in the box. Not proven with the real BI, so the plain "เปิดรายงานใน BI" link stays */
+function adjDropLinks(){
+  const el=$('#adjDropLinks');if(!el)return;
+  const to=adjToDate(),from=new Date(to.getFullYear(),to.getMonth(),to.getDate()-ADJ_DAYS),rep=ADJ_BI_PATH.replace(/^\/xmlpserver/,'');
+  const a=ADJ.s.map((s,i)=>s.item?`<a href="${esc(`${ADJ_RA}/xmlpserver${rep}?_xpf=&_xdo=${encodeURIComponent(rep)}&_xpt=1&_xmode=4&_paramsPM_LOC=${encodeURIComponent(ADJ_STORE)}&_paramsPM_ITEM=${encodeURIComponent(s.item)}&_paramsPM_FROM_DATE=${adjDmy(from)}&_paramsPM_DATE=${adjDmy(to)}&_xf=pdf&_xautorun=true`)}" target="_blank" rel="noopener" title="ลองขอ PDF ของ Item ${esc(s.item)} จาก BI โดยตรง">M${i+1} · ${esc(s.item)}</a>`:'').filter(Boolean);
+  el.innerHTML=a.length?'· ลองขอ PDF ตรง ๆ: '+a.join(' · '):''}
 /* "ไม่ใช้ Tampermonkey" mode: a bookmark ("Shelf-Life BI") whose address is a few lines of JavaScript that load bip-buyer.user.js into the BI tab when the person clicks it there.
    Same script, same job; the only differences are that the BI page is a normal tab (the Favorites bar shows in it, a small popup has none) and that the script waits for the click. */
 const ADJ_BM_KEY='shelfLifeMonitor.adjBm',ADJ_OK_KEY='shelfLifeMonitor.adjScriptOk',ADJ_WAITMSG='รอสคริปต์ในแท็บ BI · ยังไม่ได้ตั้งค่า? ดูกรอบสีเหลืองด้านบน';
@@ -7337,6 +7349,17 @@ async function adjTakePdf(n,buf,src){
     const s=ADJ.s[i];s.st='err';s.msg=m;adjSave();adjPaintAll();return false;
   }
 }
+/* several report PDFs at once (the no-setup way): each file goes to the box of the Item written inside it; an Item that is in no box yet takes the first empty box */
+async function adjFilesIn(files){
+  const all=[...files],fs=all.filter(isPdfFile);
+  if(!fs.length){toast('ใช้ได้เฉพาะไฟล์ PDF ของรายงาน',4000);return}
+  let ok=0,bad=0;
+  for(const f of fs){
+    let buf=null;try{buf=await f.arrayBuffer()}catch(e){}
+    if(!buf){bad++;continue}
+    const free=ADJ.s.findIndex(s=>!s.item);
+    if(await adjTakePdf(free>=0?free+1:1,buf,'file'))ok++;else bad++}
+  toast(`ใส่รูปแล้ว ${ok} ไฟล์`+(bad?` · ไม่สำเร็จ ${bad} ไฟล์ (ดูข้อความที่เด้ง)`:'')+(all.length>fs.length?` · ข้ามไฟล์ที่ไม่ใช่ PDF ${all.length-fs.length} ไฟล์`:''),5000)}
 async function adjFileIn(n,file){
   if(isPdfFile(file)){let buf=null;try{buf=await file.arrayBuffer()}catch(e){}if(buf)await adjTakePdf(n,buf,'file');else toast('อ่านไฟล์ไม่ได้');return}
   if(isImgFile(file)){ /* a picture (e.g. a screenshot of the report): shown as it is, no name / COM */
@@ -7381,7 +7404,7 @@ function adjWatch(){
     j.nudged=1;adjSetupOpen=true;adjBmPaint();
     const el=$('#adjBm0');try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){el.scrollIntoView()}
     el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),4500);
-    toast('แท็บ BI ยังไม่มีสคริปต์ — ทำตามกรอบสีเหลือง (วิธี A หรือ B) ครั้งเดียว',7000)}
+    toast('แท็บ BI ยังไม่มีสคริปต์ — ตั้งค่าตามกรอบสีเหลือง (A หรือ B) ครั้งเดียว หรือบันทึก PDF จาก BI แล้วลากมาวางในกรอบประด้านบน (ไม่ต้องตั้งค่า)',9000)}
   if(!j.hello&&j.old&&now-j.old>6000){adjEnd('','old');return}
   /* nothing at all heard from the BI window: no BIP script is running in it. Say so after 45 s instead of waiting 10 minutes (the script answers within a second or two, also on BI's login page). */
   if(!j.hello&&!j.old&&sec>(j.bm?240:45)){adjEnd('','none');return}
@@ -7464,6 +7487,14 @@ $('#adjClear').onclick=async()=>{
 };
 $('#adjTo').onchange=e=>{const v=e.target.value,t=adjYmd(new Date());adjTo=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v<t?v:'';if(!adjTo)e.target.value=t;
   toast(adjTo?`รายงานจะถึงวันที่ ${adjDmy(adjToDate())} (กด ค้นหาทั้งหมด หรือ ดึง เพื่อดึงใหม่)`:'รายงานถึงวันนี้',3500)};
+/* the drop box takes many PDFs at once; a file dropped anywhere else on this tab is also taken (instead of the browser leaving the app to open the PDF); the A4 boxes keep their own one-file drop */
+(()=>{const dz=$('#adjDrop'),sec=$('#t-adj'),has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+  $('#adjOpenBi').href=ADJ_RA+ADJ_BI_PATH;
+  $('#adjDropPick').onclick=()=>$('#adjFiles').click();
+  $('#adjFiles').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length)adjFilesIn(fs)};
+  ['dragenter','dragover'].forEach(ev=>sec.addEventListener(ev,e=>{if(!has(e)||e.target.closest('.adj-frame'))return;e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>sec.addEventListener(ev,e=>{if(ev==='dragleave'&&sec.contains(e.relatedTarget))return;dz.classList.remove('over')}));
+  sec.addEventListener('drop',e=>{if(!has(e)||e.target.closest('.adj-frame'))return;e.preventDefault();const fs=[...(e.dataTransfer.files||[])];if(fs.length)adjFilesIn(fs)})})();
 $('#adjFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&adjPickN)adjFileIn(adjPickN,f)};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.tab);if(b.dataset.tab==='dash')renderDash();if(b.dataset.tab==='add'||b.dataset.tab==='nbs'||b.dataset.tab==='oos')loadMakroData();if(b.dataset.tab==='shr'||b.dataset.tab==='neg'||b.dataset.tab==='dms')loadMakroImages();if(['oos','shr','neg','dms'].includes(b.dataset.tab))loadItemBarcodes();if(b.dataset.tab==='nbs')renderNbs();if(b.dataset.tab==='oos')renderOos();if(b.dataset.tab==='shr')renderShr();if(b.dataset.tab==='neg'||b.dataset.tab==='dms')renderIlt(b.dataset.tab);
   if(b.dataset.tab==='adj'){renderAdj();Promise.resolve(loadMakroData()).then(()=>{if(!$('#t-adj').hidden)adjPaintAll()}).catch(()=>{})}};
