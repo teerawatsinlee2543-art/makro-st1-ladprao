@@ -1394,19 +1394,34 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 .adj-how{margin:6px 0 12px;line-height:1.6}
 .adj-how b{color:var(--ink)}
 .adj-tblwrap{overflow-x:auto}
-table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+table.adj-tbl{border-collapse:collapse;width:100%;min-width:500px;font-size:14px;table-layout:fixed}
 .adj-tbl th,.adj-tbl td{border:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+/* 24 slots: the display (A4 boxes) on the LEFT, the input panel on the RIGHT; each side scrolls by itself with a slim bar (one column on a narrow screen) */
+.adj-split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(520px,.92fr);gap:16px;align-items:start}
+.adj-left,.adj-right{min-width:0;position:sticky;top:calc(var(--navh,52px) + 8px);max-height:calc(100vh - var(--navh,52px) - 24px);min-height:360px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#7d8aa0 #e3e8f0;padding-right:2px}
+.adj-left::-webkit-scrollbar,.adj-right::-webkit-scrollbar{width:11px}
+.adj-left::-webkit-scrollbar-track,.adj-right::-webkit-scrollbar-track{background:#e3e8f0;border-radius:8px}
+.adj-left::-webkit-scrollbar-thumb,.adj-right::-webkit-scrollbar-thumb{background:#7d8aa0;border-radius:8px;border:2px solid #e3e8f0}
+.adj-left::-webkit-scrollbar-thumb:hover,.adj-right::-webkit-scrollbar-thumb:hover{background:#4d5b73}
+.adj-left .card,.adj-right .card{margin-bottom:10px}
+.adj-right .add-head{position:sticky;top:0;z-index:4;background:var(--card);padding:6px 0 8px;margin:-6px 0 4px;border-bottom:1px solid var(--line)}
+@media (max-width:1099px){.adj-split{grid-template-columns:1fr}.adj-left,.adj-right{position:static;max-height:none;min-height:0;overflow:visible}.adj-right{order:-1}}
+.adj-tbl thead th{font-size:13px}
+.adj-tbl tr.adj-r2 td{border-top-style:dashed;padding:2px 6px 4px;background:var(--bg)}
 .adj-tbl thead th{background:#1f4e79;color:#fff;font-weight:700;text-align:center;white-space:nowrap;padding:7px 6px;border-color:#1f4e79}
-.adj-tbl tbody th{color:#d11a1a;font-size:21px;font-weight:800;text-align:center;width:48px}
+.adj-tbl tbody th{color:#d11a1a;font-size:18px;font-weight:800;text-align:center;width:48px}
 .adj-tbl input{font:inherit;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:6px 7px;background:var(--card);color:var(--ink);min-width:0}
 .adj-tbl input:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.adj-tbl input.adj-item{font-size:19px;font-weight:800;text-align:center;background:#fff6d8;color:#1d2433;letter-spacing:.3px;min-width:112px}
+.adj-tbl input.adj-item{font-size:18px;font-weight:800;text-align:center;background:#fff6d8;color:#1d2433;letter-spacing:.3px;min-width:0}
 .adj-tbl td.num input{text-align:right;font-weight:700}
-.adj-tbl td.adj-name{min-width:190px;line-height:1.35}
-.adj-tbl td.adj-name .m{color:var(--muted);font-size:12.5px}
+.adj-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.adj-sub .adj-name{flex:1 1 180px;min-width:0;line-height:1.35;font-size:13px}
+.adj-sub .adj-name .m{color:var(--muted);font-size:12.5px}
 .adj-tbl td.adj-diff{text-align:right;font-weight:800;white-space:nowrap}
 .adj-diff.ok{color:var(--ok)}.adj-diff.bad{color:#c62828}
-.adj-tbl td.adj-st{min-width:200px}
+.adj-sub .adj-st{flex:0 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0}
+.adj-sub .adj-st .adj-msg{flex-basis:100%;margin:0}
+.adj-sub .adj-acts{margin:0}
 .adj-chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12.5px;font-weight:700;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .adj-chip.run{background:#e8f1fc;color:#0b5cad;border-color:#b9d4f3}
 .adj-chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
@@ -1466,11 +1481,26 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 .adj-pg .btn.go{background:#1f9d57;color:#fff}
 .adj-pg .note{margin-top:8px;font-size:12px;opacity:.85;line-height:1.5}
 .adj-pg .foot{margin-top:10px}
+.adj-pg .rows{margin-top:8px;max-height:min(46vh,430px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff80 transparent;padding-right:4px}
+.adj-pg.many{width:min(700px,94vw)}
+.adj-pg.many .row{padding:3px 0;font-size:13px}
+.adj-pg .upd{margin-top:10px;padding:8px 10px;border-radius:10px;background:#ffffff1c;font-size:13px}
+.adj-pg .upd a{color:#fff;font-weight:800}
 @media print{.adj-pg{display:none!important}}
 /* the A4 sheet as it will be printed (paper colours, also in dark mode) */
 .adj-sheet{background:#fff;color:#111;border-color:#d0d5dd}
 .adj-sheet h3{margin:0 0 10px;text-align:center;font-size:21px;font-weight:800;color:#111}
 .adj-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.adj-pph{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:13px;font-weight:800;color:#475467}
+.adj-pph:first-child{margin-top:2px}
+.adj-pph::after{content:"";flex:1;border-top:2px dashed #c3cad6}
+.adj-pph i{font-style:normal;font-weight:700;color:#98a2b3}
+.adj-split .adj-f{font-size:12.5px;gap:5px;padding:0 1%;margin-top:6px}
+.adj-split .adj-f .v{min-width:46px}
+.adj-split .adj-f .dt{margin-left:6px}
+.adj-pph.off{opacity:.6}
+.adj-grid[hidden]{display:none}
+@media (max-width:1250px) and (min-width:1100px){.adj-grid{gap:14px 14px}}
 .adj-frame{position:relative;border:3px solid #111;aspect-ratio:136/78;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;background:#fff;padding:5px}
 .adj-frame img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .adj-frame:focus{outline:3px solid #0b5cad55;outline-offset:2px}
@@ -1502,7 +1532,7 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
   <button data-tab="shr" title="จำนวนสินค้าที่ทิ้งเกิน 1,000 ฿">%Shrink<span class="tabcnt" id="shrBadge" hidden></span></button>
   <button data-tab="neg" title="จำนวนสินค้าที่ Stock ติดลบ">Negative Stock<span class="tabcnt" id="negBadge" hidden></span></button>
   <button data-tab="dms" title="จำนวนสินค้าที่หมด / ใกล้หมดแต่ยังขายอยู่">High Stock to DMS<span class="tabcnt" id="dmsBadge" hidden></span></button>
-  <button data-tab="adj" title="ใบตรวจนับ 4 สินค้า: รายงาน Daily Stock Movement 14 วันจาก BI → รูป ชื่อสินค้า Stock Com → พิมพ์ A4">Adjust_Movement Stock</button>
+  <button data-tab="adj" title="ใบตรวจนับ 24 สินค้า (M1–M24): รายงาน Daily Stock Movement 14 วันจาก BI → รูป ชื่อสินค้า Stock Com → พิมพ์ A4">Adjust_Movement Stock</button>
   <button data-tab="prod">สินค้า & กฎลดราคา</button>
   <button data-tab="ct">Buyer / Commercial</button>
   <button data-tab="jul">แปลง Julian</button>
@@ -1736,12 +1766,22 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 
 <!-- ADJUST MOVEMENT STOCK: up to 4 Items -> the BI report Daily_StockMovement_Store_14_Days of each (picture, name, Stock Com) -> count form, A4 landscape 2x2 -->
 <section id="t-adj" hidden>
+  <div class="adj-split">
+  <div class="adj-left" id="adjLeft" aria-label="จอแสดงผล (ใบตรวจนับ A4)">
+    <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-pages" id="adjGrid"></div></div>
+  </div>
+  <div class="adj-right" id="adjRight" aria-label="แผงใส่ข้อมูล">
   <div class="card">
     <div class="add-head">
-      <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· Daily Stock Movement 14 วัน · 4 รายการ → ใบตรวจนับ A4</span></h2>
+      <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· 14 วัน · M1–M24 → ใบตรวจนับ A4</span></h2>
       <span class="row w"><button type="button" class="btn adj-go" id="adjGo">ค้นหาทั้งหมด</button><button type="button" class="btn pri" id="adjPrint">พิมพ์ A4</button><button type="button" class="btn danger" id="adjClear">ล้างทั้งหมด</button></span>
     </div>
-    <p class="muted small adj-how">วางเลข Item ได้ทีเดียว 4 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง 1–4 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b></p>
+    <div class="adj-stat" id="adjStat" hidden></div>
+    <div class="adj-tblwrap"><table class="adj-tbl" id="adjTbl"><thead><tr><th style="width:48px"></th><th style="width:118px">Item</th><th style="width:92px">COM</th><th style="width:92px">COUNT</th><th style="width:72px">DIFF</th><th>ตรวจนับโดย</th></tr></thead><tbody></tbody></table></div>
+    <datalist id="adjNames"></datalist>
+    <div class="adj-sum" id="adjSum"></div>
+    <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ต้องมีสคริปต์ BIP ใน Tampermonkey รุ่น 2.1 ขึ้นไป (ถึง M24) · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
+    <p class="muted small adj-how">วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง M1–M24 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b> (หน้าละ 4 รายการ พิมพ์เฉพาะหน้าที่มี Item)</p>
     <div class="adj-drop" id="adjDrop"><b>ไม่ต้องตั้งค่าอะไรเลย (ทำเอง 2 ขั้น):</b> ① <a id="adjOpenBi" href="#" target="_blank" rel="noopener">เปิดรายงานใน BI</a> ใส่ Item แล้วบันทึกรายงานเป็นไฟล์ PDF (ทีละ Item) <span id="adjDropLinks"></span> ② ลากไฟล์ PDF <b>ทั้งหมดทีเดียว</b> มาวางในกรอบนี้ (หรือ <button type="button" class="btn sm" id="adjDropPick">เลือกไฟล์ PDF…</button>) — หน้านี้อ่านเลข Item ในไฟล์แล้วใส่ช่องที่ตรงกันให้เอง พร้อมรูป ชื่อสินค้า และ COM</div>
     <div class="adj-bm" id="adjBm0">
       <div class="adj-bmhead">
@@ -1772,14 +1812,10 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
         </div>
       </div>
     </div>
-    <div class="adj-tblwrap"><table class="adj-tbl" id="adjTbl"><thead><tr><th></th><th style="width:118px">Item</th><th>Name</th><th style="width:104px">COM</th><th style="width:104px">COUNT</th><th style="width:88px">DIFF</th><th style="width:150px">ตรวจนับโดย</th><th>สถานะ</th></tr></thead><tbody></tbody></table></div>
-    <datalist id="adjNames"></datalist>
-    <div class="adj-sum" id="adjSum"></div>
-    <div class="adj-stat" id="adjStat" hidden></div>
-    <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ต้องมีสคริปต์ BIP ใน Tampermonkey รุ่น 1.7 ขึ้นไป · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
-    <p class="muted small adj-ws">ถ้า BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ สคริปต์ในหน้า BI จะขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน แล้วดึงด้วย Web Service ของ BI แบบเดียวกับไฟล์ Excel เดิม (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ ลองครั้งเดียวกันบัญชีถูกล็อก)</p>
+    <p class="muted small adj-ws">ถ้า BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ หน้านี้จะขอชื่อผู้ใช้และรหัสผ่าน BI ในกรอบสีน้ำเงินกลางจอ แล้วดึงด้วย Web Service ของ BI แบบเดียวกับไฟล์ Excel เดิม (ส่งไปที่ BI อย่างเดียว ไม่ถูกเก็บถาวร ลองครั้งเดียวกันบัญชีถูกล็อก)</p>
   </div>
-  <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-grid" id="adjGrid"></div></div>
+  </div>
+  </div>
   <input type="file" id="adjFile" accept=".pdf,application/pdf,image/*" hidden>
   <input type="file" id="adjFiles" accept=".pdf,application/pdf" multiple hidden>
 </section>
@@ -7169,7 +7205,7 @@ $('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;tileFilte
    ("#slmadj=<id>|<store>|<from dd-MM-yyyy>|<to>|1:<item>,2:<item>"); the Tampermonkey script bip-buyer.user.js (v1.7+) running in that window downloads each report as a PDF there
    and posts the file back to this page (to this site only). This page never sees a password; no PowerShell, no Excel.
    Without that script (or with an older one): save the report as PDF in BI and drop the file on its box, or use the PDF button of the row. Everything stays in this browser (localStorage + IndexedDB slm-adj). */
-const ADJ_N=4,ADJ_DAYS=14,ADJ_KEY='shelfLifeMonitor.adj',ADJ_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ADJ_N=24,ADJ_PER=4,ADJ_DAYS=14,ADJ_KEY='shelfLifeMonitor.adj',ADJ_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ADJ_RA=(()=>{try{return new URL(STOCK_URLS[2]).origin}catch(e){return'http://raadw-app.siammakro.co.th:7777'}})(); /* the RA BI server of the "Stock Movement 14 วัน" button */
 const ADJ_BI_PATH='/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo'; /* the report's own address (the person's own words: this one): the BI window opens on it, the job goes after the # */
 const ADJ_STORE=(String(STOCK_URLS[2]).match(/[?&]STORE_ID=0*(\d{1,4})(?!\d)/)||[])[1]||'1';           /* this site's store, from the same link */
@@ -7206,18 +7242,22 @@ function adjBuild(){
   if(adjBuilt)return;adjBuilt=true;
   let h='',g='';
   for(let n=1;n<=ADJ_N;n++){
-    h+=`<tr data-n="${n}"><th>M${n}</th><td><input class="adj-item" data-n="${n}" data-f="item" inputmode="numeric" autocomplete="off" placeholder="เลข Item" aria-label="Item M${n}"></td><td class="adj-name"></td>`+
+    /* two table lines per box: the numbers, then (under them) the product name + the fetch status with its buttons */
+    h+=`<tr class="adj-r1" data-n="${n}"><th rowspan="2">M${n}</th><td><input class="adj-item" data-n="${n}" data-f="item" inputmode="numeric" autocomplete="off" placeholder="เลข Item" aria-label="Item M${n}"></td>`+
       `<td class="num"><input data-n="${n}" data-f="com" inputmode="decimal" autocomplete="off" aria-label="COM M${n}" title="Stock Com: ใส่ให้เองจาก Total Stock วันล่าสุดในรายงาน (แก้ได้)"></td><td class="num"><input data-n="${n}" data-f="cnt" inputmode="decimal" autocomplete="off" aria-label="COUNT M${n}"></td>`+
-      `<td class="adj-diff"></td><td><input data-n="${n}" data-f="by" list="adjNames" autocomplete="off" aria-label="ตรวจนับโดย M${n}"></td><td class="adj-st"></td></tr>`;
+      `<td class="adj-diff"></td><td><input data-n="${n}" data-f="by" list="adjNames" autocomplete="off" aria-label="ตรวจนับโดย M${n}"></td></tr>`+
+      `<tr class="adj-r2" data-sn="${n}"><td colspan="5"><div class="adj-sub"><span class="adj-name"></span><span class="adj-st"></span></div></td></tr>`;
+    if((n-1)%ADJ_PER===0)g+=`<div class="adj-pph" data-pg="${(n-1)/ADJ_PER}">หน้า ${(n-1)/ADJ_PER+1} · M${n}–M${Math.min(n+ADJ_PER-1,ADJ_N)} <i></i></div><div class="adj-grid">`;
     g+=`<div class="adj-box" data-n="${n}"><div class="adj-frame" tabindex="0" data-n="${n}" title="ลากไฟล์ PDF ของรายงาน (หรือรูป) มาวางที่กรอบนี้ได้ · หรือคลิกกรอบแล้วกด Ctrl+V เพื่อวางรูป"><img alt="" hidden><div class="adj-ph"></div><span class="adj-tag"></span></div>`+
       `<div class="adj-f"><span>Stock Com :</span><span class="v com"></span><span>Count :</span><span class="v cnt"></span><span>Diff :</span><span class="v dif"></span></div>`+
       `<div class="adj-f"><span>ตรวจนับโดย</span><span class="v by"></span><span class="dt"></span></div></div>`;
+    if(n%ADJ_PER===0||n===ADJ_N)g+='</div>';
   }
   $('#adjTbl tbody').innerHTML=h;$('#adjGrid').innerHTML=g;
   const tbl=$('#adjTbl'),grid=$('#adjGrid');
   /* typing an Item shows its name from Makro Finder's item list at once (the report brings the real one) */
   tbl.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.f!=='item')return;const n=+t.dataset.n,v=adjClean(t.value);
-    if(v!==ADJ.s[n-1].item){const nm=adjCatName(v);t.closest('tr').querySelector('.adj-name').innerHTML=nm?esc(nm):''}});
+    if(v!==ADJ.s[n-1].item){const nm=adjCatName(v),el=document.querySelector(`#adjTbl tr[data-sn="${n}"] .adj-name`);if(el)el.innerHTML=nm?esc(nm):''}});
   tbl.addEventListener('change',e=>{const t=e.target,n=+(t.dataset&&t.dataset.n),f=t.dataset&&t.dataset.f;if(!n||!f)return;const s=ADJ.s[n-1];
     if(f==='item')adjSetItem(n,t.value);
     else if(f==='com'){s.com=adjNum(t.value);s.comAuto=''}
@@ -7241,13 +7281,13 @@ function adjBuild(){
   grid.addEventListener('paste',e=>{const f=e.target.closest('.adj-frame');if(!f)return;const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind==='file');if(!it)return;e.preventDefault();const file=it.getAsFile();if(file)adjFileIn(+f.dataset.n,file)});
 }
 function adjPaint(n){
-  const i=n-1,s=ADJ.s[i],tr=document.querySelector(`#adjTbl tr[data-n="${n}"]`),bx=document.querySelector(`#adjGrid .adj-box[data-n="${n}"]`);if(!tr||!bx)return;
+  const i=n-1,s=ADJ.s[i],tr=document.querySelector(`#adjTbl tr[data-n="${n}"]`),tr2=document.querySelector(`#adjTbl tr[data-sn="${n}"]`),bx=document.querySelector(`#adjGrid .adj-box[data-n="${n}"]`);if(!tr||!tr2||!bx)return;
   tr.querySelectorAll('input[data-f]').forEach(inp=>{if(document.activeElement!==inp)inp.value=s[inp.dataset.f]||''});
   const nm=s.name||adjCatName(s.item);
-  tr.querySelector('.adj-name').innerHTML=nm?esc(nm):s.item?'<span class="m">ชื่อสินค้ามาพร้อมรายงาน</span>':'';
+  tr2.querySelector('.adj-name').innerHTML=nm?esc(nm):s.item?'<span class="m">ชื่อสินค้ามาพร้อมรายงาน</span>':'';
   const df=adjDiff(s),dc=tr.querySelector('.adj-diff');dc.textContent=df===''?'':adjFix(df);dc.className='adj-diff'+(df===''?'':adjBad(df)?' bad':' ok');
   const p=adjPng[i],[chip,cls]=s.st==='run'?['กำลังดึง…','run']:s.st==='err'?['ไม่สำเร็จ','err']:p?['ได้รูปแล้ว','ok']:s.item?['รอค้นหา','']:['ว่าง',''];
-  tr.querySelector('.adj-st').innerHTML=`<span class="adj-chip ${cls}">${chip}</span>${s.msg?`<span class="adj-msg${s.st==='err'?' err':''}">${esc(s.msg)}</span>`:''}`+
+  tr2.querySelector('.adj-st').innerHTML=`<span class="adj-chip ${cls}">${chip}</span>${s.msg?`<span class="adj-msg${s.st==='err'?' err':''}">${esc(s.msg)}</span>`:''}`+
     `<span class="adj-acts"><button type="button" class="btn sm" data-a="go" data-n="${n}"${s.item?'':' disabled'} title="ดึงรายงานของช่องนี้ (ใหม่)">ดึง</button><button type="button" class="btn sm" data-a="pdf" data-n="${n}" title="ใส่ไฟล์ PDF ของรายงาน (หรือรูป) ให้ช่องนี้เอง">PDF</button><button type="button" class="btn sm danger" data-a="clr" data-n="${n}"${s.item||p?'':' disabled'} title="ล้างช่องนี้ (ชื่อผู้ตรวจนับยังอยู่)">ล้าง</button></span>`;
   const img=bx.querySelector('img'),ph=bx.querySelector('.adj-ph');
   if(p){if(img.getAttribute('src')!==p)img.src=p;img.hidden=false;ph.hidden=true}
@@ -7258,11 +7298,14 @@ function adjPaint(n){
   const dv=bx.querySelector('.v.dif');dv.textContent=df===''?'':adjFix(df);dv.className='v dif'+(df===''?'':adjBad(df)?' bad':' ok');
   bx.querySelector('.v.by').textContent=s.by||'';bx.querySelector('.dt').textContent='Date : '+adjPrintDate();
 }
+const adjPageOn=p=>{for(let k=p*ADJ_PER;k<Math.min(ADJ_N,(p+1)*ADJ_PER);k++)if(ADJ.s[k].item||adjPng[k])return true;return false}; /* page p (0-5) has something to print */
 function adjPaintAll(){
   if(!adjBuilt)return;for(let n=1;n<=ADJ_N;n++)adjPaint(n);
   const f=ADJ.s.filter(s=>s.item),c=f.filter(s=>s.cnt!=='').length,b=f.filter(s=>adjBad(adjDiff(s))).length;
   $('#adjSum').textContent=`สรุป: นับแล้ว ${c} / ${f.length} รายการ   |   Diff ไม่เป็น 0 : ${b} รายการ`;
   $('#adjNames').innerHTML=ADJ.names.map(x=>`<option value="${esc(x)}">`).join('');
+  /* the page captions on the display: a page with no Item is not printed */
+  document.querySelectorAll('#adjGrid .adj-pph').forEach(h=>{const p=+h.dataset.pg,on=adjPageOn(p);h.classList.toggle('off',!on);h.querySelector('i').textContent=on?'· พิมพ์':p?`· ว่าง ไม่พิมพ์ (ใส่เลข Item ที่ M${p*ADJ_PER+1} ถึงจะเปิดหน้านี้)`:'· ว่าง';const g=h.nextElementSibling;if(g)g.hidden=!on&&p>0});
   adjDropLinks();
 }
 /* no-setup helper: one link per Item that asks BI for the report as a PDF straight away (same address the BI-window script uses); if BI shows the PDF, save it and drop it in the box. Not proven with the real BI, so the plain "เปิดรายงานใน BI" link stays */
@@ -7401,11 +7444,14 @@ function adjBiAlive(){try{return!!adjBiWin&&!adjBiWin.closed}catch(e){return fal
 function adjPgBuild(){
   if(adjPgEl)return adjPgEl;
   const el=document.createElement('div');el.className='adj-pg';el.hidden=true;el.setAttribute('role','status');el.setAttribute('aria-live','polite');
-  el.innerHTML='<button type="button" class="x" data-a="x" title="ซ่อนกรอบนี้ (งานยังดึงต่อ)" aria-label="ซ่อน">✕</button><h4></h4><div class="sub"></div><div class="bar"><i></i></div><div class="rows"></div>'+
+  el.innerHTML='<button type="button" class="x" data-a="x" title="ซ่อนกรอบนี้ (งานยังดึงต่อ)" aria-label="ซ่อน">✕</button><h4></h4><div class="sub"></div><div class="bar"><i></i></div>'+
     '<form class="cred" hidden><div class="why"></div><input class="u" name="username" type="text" autocomplete="username" placeholder="ชื่อผู้ใช้ BI" aria-label="ชื่อผู้ใช้ BI"><input class="p" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน BI" aria-label="รหัสผ่าน BI"><div class="cerr"></div>'+
     '<div class="btns"><button type="submit" class="btn go">ดึงรายงาน</button><button type="button" class="btn" data-a="pick">ใช้รหัสที่เบราว์เซอร์จำไว้</button><button type="button" class="btn" data-a="skip">ข้าม</button></div>'+
     '<div class="note">ส่งไปที่ BI อย่างเดียว · หน้านี้เก็บรหัสไว้ในหน่วยความจำเท่านั้น (ปิดหน้านี้ = ลืม) · อยากให้จำถาวร: ตอนที่ Edge ถามว่าจะบันทึกรหัสผ่านไหม กด “บันทึก” — เบราว์เซอร์เก็บให้เองและเติมให้ครั้งต่อไป</div></form>'+
+    '<div class="rows"></div>'+   /* under the password question (when there is one), which must stay in view even with 24 rows */
+    '<div class="upd" hidden><b>สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า</b> — กดลิงก์แล้วกด Install / Update ใน Tampermonkey (ครั้งเดียว): <a href="#" target="_blank" rel="noopener">อัปเดตสคริปต์ BIP</a> · จากนั้น <b>ปิดแท็บ / หน้าต่าง BI ทุกอัน</b> แล้วกด ค้นหาทั้งหมด ใหม่</div>'+
     '<div class="foot" hidden><button type="button" class="btn" data-a="closebi">ปิดหน้าต่าง BI</button></div>';
+  try{el.querySelector('.upd a').href=new URL('bip-buyer.user.js',location.href).href}catch(e){}
   document.body.appendChild(el);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='x'){adjPgHide=adjPgJob?adjPgJob.id:'x';el.hidden=true}
@@ -7437,6 +7483,7 @@ function adjPgPaint(){
   const bi=el.querySelector('.bar i');bi.style.width=Math.max(4,Math.round(100*(okN+badN)/total))+'%';bi.style.background=({run:'#7ee0a3',ok:'#7ee0a3',warn:'#ffd166',err:'#ff8a80'})[tone];
   el.querySelector('.rows').innerHTML=rows;
   el.querySelector('.foot').hidden=!(j.final&&adjBiAlive());
+  el.querySelector('.upd').hidden=!j.oldScript;el.classList.toggle('many',total>8);
   if(!(adjPgHide&&adjPgHide===j.id)||adjCredRes)el.hidden=false;
 }
 function adjPgStart(reuse){
@@ -7500,7 +7547,7 @@ async function adjCredFlow(j,n){
 /* ---- fetching through the BI window ---- */
 function adjGoAll(){
   const has=ADJ.s.map((s,i)=>s.item?i+1:0).filter(Boolean);
-  if(!has.length){toast('ใส่เลข Item ในช่อง M1–M4 ก่อน (วางได้ทีเดียว 4 ตัวที่ช่อง Item ของ M1)',3500);const f=$('#adjTbl input[data-f="item"]');if(f)f.focus();return}
+  if(!has.length){toast('ใส่เลข Item ในช่อง M1–M24 ก่อน (วางได้ทีเดียวสูงสุด 24 ตัวที่ช่อง Item ของ M1)',3500);const f=$('#adjTbl input[data-f="item"]');if(f)f.focus();return}
   const todo=has.filter(n=>!adjPng[n-1]);
   adjFetch(todo.length?todo:has); /* like the Excel button: the boxes still without a picture, or all of them again when every box has one */
 }
@@ -7547,7 +7594,7 @@ function adjWatch(){
   /* the seconds BI has been working on each box, so a slow BI looks different from a dead one */
   j.left.forEach(n=>{const s=ADJ.s[n-1],t0=j.t[n];if(!t0||s.st!=='run')return;
     const m='BI กำลังทำรายงาน… '+Math.round((now-t0)/1000)+' วินาที';if(s.msg===m)return;s.msg=m;
-    const e=document.querySelector(`#adjTbl tr[data-n="${n}"] .adj-msg`);if(e)e.textContent=m;else adjPaint(n)});
+    const e=document.querySelector(`#adjTbl tr[data-sn="${n}"] .adj-msg`);if(e)e.textContent=m;else adjPaint(n)});
   if(sec>600){adjEnd(j.hello?`BI ไม่ส่งรายงานกลับมาภายใน 10 นาที (หน้าต่าง BI ตอบแล้วแต่รายงานช้าหรือค้าง)`:'หมดเวลา 10 นาที');return}
   adjPgPaint(); /* the seconds on the blue card */
 }
@@ -7570,7 +7617,14 @@ async function adjOnMsg(d){
   if(!adjScriptOk()){try{localStorage.setItem(ADJ_OK_KEY,'1')}catch(e){}adjBmPaint()}
   if(d.state==='hello'){if(!j.hello){j.hello=Date.now();j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.msg===ADJ_WAITMSG){s.msg='';adjPaint(n)}});if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}
     j.ver=String(d.ver||'');if(adjCred&&!adjCredBad&&/^[2-9]/.test(j.ver))adjCredSend(j,adjCred,1); /* script 2.0+: hand over the password it will need, so it goes straight to the Web Service */
-    if(!j.login)j.sub='หน้าต่าง BI ตอบแล้ว · กำลังขอรายงาน…';adjPgPaint();return}
+    if(d.via==='tm'&&adjBmOn()){try{localStorage.setItem(ADJ_BM_KEY,'0')}catch(e){}adjBmPaint();toast('พบ Tampermonkey ในหน้า BI แล้ว — ครั้งต่อไปจะเปิด BI เป็นหน้าต่างเล็กมุมจอ ไม่ใช่แท็บเต็ม',5000)} /* the script came from Tampermonkey (no Favorites button needed): the next BI window is the small corner popup */
+    const vn=parseFloat(j.ver)||0,over=[...j.left].filter(n=>n>4);
+    if(vn<2||(vn<2.1&&over.length)){ /* an old script: 1.x asks for the BI password in its own window; before 2.1 it knows M1-M4 only */
+      j.oldScript=1;
+      over.forEach(n=>{const s=ADJ.s[n-1];j.left.delete(n);if(s.st==='run'){s.st='err';s.msg='สคริปต์ BIP ในหน้า BI เป็นรุ่นเก่า ('+(j.ver||'1.x')+') ดึงได้แค่ M1–M4 — อัปเดตเป็น 2.1'}});
+      adjSave();adjPaintAll();
+      if(!j.left.size){adjEnd('สคริปต์ BIP ในหน้า BI เป็นรุ่นเก่า ('+(j.ver||'1.x')+') ดึงได้แค่ M1–M4','old');return}}
+    if(!j.login)j.sub=j.oldScript?`สคริปต์ BIP ในหน้า BI เป็นรุ่นเก่า (${j.ver||'1.x'}) — ดึงต่อได้เฉพาะ M1–M4 และถ้ามีกล่องขอรหัสผ่านในหน้า BI ให้ใส่ในกล่องนั้น · อัปเดตสคริปต์ (ลิงก์ข้างล่าง) เพื่อใช้กรอบนี้และดึงได้ถึง M24`:'หน้าต่าง BI ตอบแล้ว · กำลังขอรายงาน…';adjPgPaint();return}
   if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}
     j.sub='BI ขอให้เข้าระบบ — พิมพ์ชื่อผู้ใช้และรหัสผ่านในหน้าต่าง BI เอง (หน้านี้ไม่เห็นรหัส) แล้วรายงานจะดึงต่อเอง';adjPgPaint();return}
   if(d.state==='cred'){ /* the BI window could not get the files as web addresses: it needs the BI name + password to use BI's Web Service like the Excel helper did */
@@ -7597,7 +7651,10 @@ window.addEventListener('message',e=>{
 });
 /* ---- A4 landscape, 2x2: the Excel printout (title, thick frames, Stock Com / Count / Diff, ตรวจนับโดย / Date) ---- */
 function adjPrint(){
+  /* 4 boxes a sheet, 6 sheets for M1-M24; only the sheets with an Item (or a picture) are printed, and a box without one stays white (nothing printed) — with nothing at all, one blank form */
+  const pages=[0,1,2,3,4,5].filter(adjPageOn),blank=!pages.length;if(blank)pages.push(0);
   const dt=adjPrintDate(),box=i=>{const s=ADJ.s[i],p=adjPng[i],df=adjDiff(s);
+    if(!blank&&!s.item&&!p)return'<div class="b" style="visibility:hidden"></div>';
     return`<div class="b"><div class="fr">${p?`<img src="${p}" alt="">`:''}</div>`+
       `<div class="f"><b>Stock Com :</b><span class="v">${adjFix(s.com)}</span><b>Count :</b><span class="v">${adjFix(s.cnt)}</span><b>Diff :</b><span class="v${df===''?'':adjBad(df)?' bad':' ok'}">${df===''?'':adjFix(df)}</span></div>`+
       `<div class="f"><b>ตรวจนับโดย</b><span class="v nm">${esc(s.by||'')}</span><b class="dt">Date : ${dt}</b></div></div>`};
@@ -7606,7 +7663,7 @@ function adjPrint(){
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
 <style>@page{size:A4 landscape;margin:6mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;background:#fff}body{font:12.5px/1.3 Tahoma,Sarabun,"Segoe UI",sans-serif;color:#000}
-.pg{width:285mm;height:197mm;display:flex;flex-direction:column;overflow:hidden}
+.pg{width:285mm;height:197mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}
 h1{margin:0 0 2.5mm;text-align:center;font:800 21px/1.15 Tahoma,Sarabun,sans-serif}
 .g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4mm 8mm}
 .b{display:flex;flex-direction:column;min-height:0}
@@ -7615,7 +7672,7 @@ h1{margin:0 0 2.5mm;text-align:center;font:800 21px/1.15 Tahoma,Sarabun,sans-ser
 .f{display:flex;align-items:flex-end;gap:2.2mm;font-weight:700;margin-top:2.4mm;padding:0 5mm;white-space:nowrap}
 .v{flex:1;min-width:0;border-bottom:1px dashed #333;text-align:center;font-weight:800;min-height:15px;overflow:hidden;text-overflow:ellipsis}
 .v.ok{color:#1f7a45}.v.bad{color:#c62828}.nm{flex:1.6}.dt{margin-left:6mm}</style></head>
-<body><div class="pg"><h1>Adjust_Daily_StockMovement_Store</h1><div class="g">${[0,1,2,3].map(box).join('')}</div></div></body></html>`);
+<body>${pages.map(p=>`<div class="pg"><h1>Adjust_Daily_StockMovement_Store</h1><div class="g">${[0,1,2,3].map(k=>box(p*ADJ_PER+k)).join('')}</div></div>`).join('')}</body></html>`);
 }
 $('#adjGo').onclick=adjGoAll;
 $('#adjBmOn').onchange=e=>{try{localStorage.setItem(ADJ_BM_KEY,e.target.checked?'1':'0')}catch(x){}adjBmPaint()};
@@ -7626,7 +7683,7 @@ $('#adjBmCopy').onclick=async()=>{const t=adjBmUrl();try{await navigator.clipboa
 $('#adjPrint').onclick=adjPrint;
 $('#adjClear').onclick=async()=>{
   if(!ADJ.s.some(s=>s.item||s.com||s.cnt)&&!adjPng.some(Boolean))return;
-  if(!await ask('ล้างทั้ง 4 ช่อง (เลข Item รูป COM COUNT)? ชื่อผู้ตรวจนับยังเก็บไว้'))return;
+  if(!await ask(`ล้างทั้ง ${ADJ_N} ช่อง (เลข Item รูป COM COUNT)? ชื่อผู้ตรวจนับยังเก็บไว้`))return;
   for(let n=1;n<=ADJ_N;n++)adjClearSlot(n,true);adjSave();adjPaintAll();adjStat('','');
 };
 $('#adjTo').onchange=e=>{const v=e.target.value,t=adjYmd(new Date());adjTo=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v<t?v:'';if(!adjTo)e.target.value=t;
