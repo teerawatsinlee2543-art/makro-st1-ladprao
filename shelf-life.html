@@ -1607,7 +1607,7 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
   <div class="card">
     <div class="add-head">
       <h2>Item NBS <span class="muted small" style="font-weight:400">· สินค้าที่ไม่มียอดขายเลย (FF / DF / NF)</span></h2>
-      <span class="row w"><button type="button" class="btn danger" id="nbsDelFile" title="ลบไฟล์ที่นำเข้า พร้อมรายการสินค้าจากไฟล์นั้น">ลบไฟล์ที่นำเข้า</button><button class="btn imp-btn" id="nbsImport"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>นำเข้าข้อมูล</button><button type="button" class="btn" id="nbsStkBtn" title="เลือกไฟล์ ItemList_Layout — อัปเดต Stock พร้อมขาย (ASOH) และไม่พร้อมขาย (USOH) ให้ตรงหน้า Item Enquiry">อัปเดต Stock (ItemList)</button><input type="file" id="nbsStkFile" accept=".xlsx" hidden><button class="btn pri" id="nbsAdd">+ เพิ่ม Item NBS</button></span><div class="exp no-print" role="group" aria-label="ส่งออก"><span class="exp-l">ส่งออก</span><button type="button" class="btn" id="nbsCsv" title="ส่งออกรายการที่แสดงอยู่เป็น CSV (คัดลอก / ดาวน์โหลด)">CSV</button><button type="button" class="btn" id="nbsXlsx" title="ดาวน์โหลดรายการที่แสดงอยู่เป็น Excel">Excel</button><button type="button" class="btn" id="nbsPdf" title="ส่งออกรายการที่แสดงอยู่เป็น PDF (พิมพ์ / ส่งต่อ)">PDF</button></div>
+      <span class="row w"><button type="button" class="btn danger" id="nbsDelFile" title="ลบไฟล์ที่นำเข้า พร้อมรายการสินค้าจากไฟล์นั้น">ลบไฟล์ที่นำเข้า</button><button class="btn imp-btn" id="nbsImport"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>นำเข้าข้อมูล</button><button class="btn pri" id="nbsAdd">+ เพิ่ม Item NBS</button></span><div class="exp no-print" role="group" aria-label="ส่งออก"><span class="exp-l">ส่งออก</span><button type="button" class="btn" id="nbsCsv" title="ส่งออกรายการที่แสดงอยู่เป็น CSV (คัดลอก / ดาวน์โหลด)">CSV</button><button type="button" class="btn" id="nbsXlsx" title="ดาวน์โหลดรายการที่แสดงอยู่เป็น Excel">Excel</button><button type="button" class="btn" id="nbsPdf" title="ส่งออกรายการที่แสดงอยู่เป็น PDF (พิมพ์ / ส่งต่อ)">PDF</button></div>
     </div>
     <div class="tiles" id="nbsTiles" style="margin:12px 0"></div>
     <div class="row" id="nbsSummary" style="gap:8px;margin:0 0 8px;align-items:center"></div>
@@ -6600,7 +6600,7 @@ function renderNbs(){
   nbsBannerUpdate(open,nOver);
   $('#nbsSummary').innerHTML=(li?`<span class="pill">นำเข้าล่าสุด <b>${fmt(li)} ${String(li.getHours()).padStart(2,'0')}.${String(li.getMinutes()).padStart(2,'0')} น.</b></span>`:'')
     +(open.some(r=>r.lastSale||r.lastRecv)?`<span class="pill">เกินเกณฑ์ NBS <b>${nOver.toLocaleString()}</b></span>`:'')
-    +(()=>{if(!open.length)return'';const at=open.reduce((m,r)=>nbsAsohOk(r)&&r.asohAt>m?r.asohAt:m,'');return at?`<span class="pill">Stock พร้อมขาย (ASOH) ณ <b>${esc(nbsStkWhen(at))}</b></span>`:'<span class="pill">Stock = พร้อมขาย + ไม่พร้อมขาย ตามวันที่ออกไฟล์ — กด “อัปเดต Stock (ItemList)”</span>'})();
+    +(()=>{if(!open.length)return'';const at=open.reduce((m,r)=>nbsAsohOk(r)&&r.asohAt>m?r.asohAt:m,'');return at?`<span class="pill">Stock พร้อมขาย (ASOH) ณ <b>${esc(nbsStkWhen(at))}</b></span>`:'<span class="pill">Stock = พร้อมขาย + ไม่พร้อมขาย ตามวันที่ออกไฟล์</span>'})();
   /* the five Aging levels: a pinned bar of big buttons that fills the width; a tap lists only the items at that level, more taps add more levels (tap a lit one again to take it off; none lit = all) */
   const cur=$('#nbsFAl').value,curLv=nbsLvSet(cur);
   $('#nbsLevels').innerHTML=open.some(r=>r.lastSale||r.lastRecv)?AGING_LV.slice(1).map((l,i)=>`<button type="button" class="lvb s-${l[1]}${curLv.includes(String(i+1))?' sel':''}" data-lv="${i+1}" aria-pressed="${curLv.includes(String(i+1))}" title="แสดงเฉพาะรายการระดับ ${esc(l[0])} · กดหลายปุ่มเพื่อเลือกหลายระดับ"><b>${lv[i+1].toLocaleString()}</b><span>${esc(l[0])}</span></button>`).join(''):'';
@@ -7044,6 +7044,7 @@ async function runImport(){
 }
 $('#nbsImport').onclick=openImport;
 /* ---- Item NBS: current stock from ItemList_Layout ----
+   (2026-12-12: the "อัปเดต Stock (ItemList)" button + its file reader were removed at the user's request; rows that already hold asoh / usoh / asohAt still show them below.)
    The Aging NBS file holds one "Stock Qty" = available + unavailable, as of its Run Date. Item Enquiry shows "Available SOH" and "Unavailable SOH" apart, as of now.
    ItemList_Layout has both (ASOH / USOH); this only writes asoh / usoh / asohAt on rows already in the list (nothing is added, closed or removed).
    The file is ~200,000 rows (~200 MB unzipped), so it is read as a stream and only the items of this list are kept. */
@@ -7053,49 +7054,6 @@ function nbsStkHtml(r){
   if(!nbsAsohOk(r))return r.stock!==''&&r.stock!=null?esc(qty2(r.stock)):'-';
   const u=typeof r.usoh==='number'?r.usoh:0;
   return`${esc(qty2(r.asoh))}<div class="stk-sub">พร้อมขาย · ${esc(nbsStkWhen(r.asohAt))}</div>${u?`<div class="stk-sub stk-un">ไม่พร้อมขาย ${esc(qty2(u))}<br>รวม ${esc(qty2(r.asoh+u))}</div>`:''}`}
-async function xlsxZipOpen(file){ /* name -> function giving that part of the zip as a text stream */
-  const tail=new DataView(await file.slice(Math.max(0,file.size-66000)).arrayBuffer());let e=tail.byteLength-22;
-  while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;
-  if(e<0)throw Error('ไฟล์นี้ไม่ใช่ Excel .xlsx');
-  const n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true),cd=new DataView(await file.slice(off,off+size).arrayBuffer()),out=new Map();
-  for(let i=0,p=0;i<n;i++){
-    const method=cd.getUint16(p+10,true),csize=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true),name=new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,nl));
-    out.set(name,async()=>{const h=new DataView(await file.slice(lo,lo+30).arrayBuffer()),start=lo+30+h.getUint16(26,true)+h.getUint16(28,true);let s=file.slice(start,start+csize).stream();if(method===8)s=s.pipeThrough(new DecompressionStream('deflate-raw'));return s.pipeThrough(new TextDecoderStream())});
-    p+=46+nl+xl+cl}
-  return out}
-const xmlText=s=>s.replace(/&(lt|gt|quot|apos|amp|#x?[0-9a-fA-F]+);/g,(m,k)=>k==='lt'?'<':k==='gt'?'>':k==='quot'?'"':k==='apos'?"'":k==='amp'?'&':String.fromCodePoint(k[1]==='x'?parseInt(k.slice(2),16):+k.slice(1)));
-async function xlsxEach(stream,endTag,fn){const rd=stream.getReader();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=value;let from=0,i;while((i=buf.indexOf(endTag,from))>=0){fn(buf.slice(from,i));from=i+endTag.length}buf=buf.slice(from)}}
-async function nbsStkRead(file,wanted){
-  const zip=await xlsxZipOpen(file),shared=[],found=new Map();let col=null,asOf=null,store='';
-  if(zip.has('xl/sharedStrings.xml'))await xlsxEach(await zip.get('xl/sharedStrings.xml')(),'</si>',x=>{let t='';x.slice(x.lastIndexOf('<si')).replace(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g,(m,v)=>{t+=v;return''});shared.push(xmlText(t))});
-  const sheet=zip.get('xl/worksheets/sheet1.xml');if(!sheet)throw Error('ไม่พบชีตข้อมูลในไฟล์');
-  await xlsxEach(await sheet(),'</row>',x=>{
-    const c={},re=/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;let m;
-    while((m=re.exec(x))){const body=m[3]||'',v=/<v>([^<]*)<\/v>/.exec(body)||/<t(?:\s[^>]*)?>([^<]*)<\/t>/.exec(body);if(v)c[m[1]]=/t="s"/.test(m[2])?(shared[+v[1]]||''):xmlText(v[1])}
-    if(!col){
-      const h={};for(const k in c){const t=String(c[k]).trim();if(t==='Item No')h.item=k;else if(t==='ASOH')h.a=k;else if(t==='USOH')h.u=k;
-        let d=t.match(/^Date:\s*(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{2})/);if(d)asOf=new Date(+d[3],+d[2]-1,+d[1],+d[4],+d[5]);d=t.match(/^Store:\s*(\S.*)/);if(d)store=d[1].trim()}
-      if(h.item&&h.a&&h.u)col=h;return}
-    const no=String(c[col.item]??'').trim().replace(/\.0+$/,'').replace(/^0+/,'');if(!wanted.has(no))return;
-    const num=v=>{const n=parseFloat(String(v??'').replace(/[~,\s]/g,''));return isNaN(n)?null:Math.round(n*1000)/1000},a=num(c[col.a]);
-    if(a!=null)found.set(no,{a,u:num(c[col.u])||0})});
-  if(!col)throw Error('ไม่พบคอลัมน์ Item No / ASOH / USOH — ต้องเป็นไฟล์ ItemList_Layout');
-  return{found,asOf:asOf||new Date(file.lastModified),store}}
-const nbsStkKey=r=>String(r.itemNo??'').trim().replace(/^0+/,'');
-async function nbsStkUpdate(file){
-  const btn=$('#nbsStkBtn'),label=btn.textContent,rows=st.nbs||[];
-  if(!rows.length){toast('ยังไม่มีรายการ Item NBS');return}
-  btn.disabled=true;btn.textContent='กำลังอ่านไฟล์…';
-  try{
-    const {found,asOf,store}=await nbsStkRead(file,new Set(rows.map(nbsStkKey))),hit=rows.filter(r=>found.has(nbsStkKey(r))),at=asOf.toISOString();
-    if(!hit.length){toast('ไม่พบสินค้าของ Item NBS ในไฟล์นี้');return}
-    if(!await ask(`ไฟล์ ItemList${store?' ของสาขา '+store:''} ณ ${nbsStkWhen(at)} พบสินค้า ${hit.length.toLocaleString()} จาก ${rows.length.toLocaleString()} รายการ — อัปเดต Stock พร้อมขาย / ไม่พร้อมขาย${mode==='sheet'||mode==='db'?' (ให้ทุกคนในทีม)':''}?`))return;
-    btn.textContent='กำลังบันทึก…';
-    if(await actWait(async()=>{for(const r of hit){const f=found.get(nbsStkKey(r));await patchItem('nbs',r,{asoh:f.a,usoh:f.u,asohAt:at})}},null)){toast(`อัปเดต Stock แล้ว ${hit.length.toLocaleString()} รายการ`);renderNbs()}
-  }catch(e){console.error(e);toast('อัปเดต Stock ไม่สำเร็จ — '+(e&&e.message||e))}
-  finally{btn.disabled=false;btn.textContent=label}}
-$('#nbsStkBtn').onclick=()=>{$('#nbsStkFile').value='';$('#nbsStkFile').click()};
-$('#nbsStkFile').onchange=e=>{const f=e.target.files[0];if(f)nbsStkUpdate(f)};
 $('#oosDelFile').onclick=()=>openDelImp('oos');$('#nbsDelFile').onclick=()=>openDelImp('nbs');$('#prDelFile').onclick=()=>openDelImp('products');$('#ctDelFile').onclick=()=>openDelImp('contacts');$('#delImpClose').onclick=()=>$('#dlgDelImp').close();
 $('#impCancel').onclick=()=>$('#dlgImp').close();$('#impGo').onclick=runImport;
 $('#impPick').onclick=()=>$('#impFile').click();
