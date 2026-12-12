@@ -7304,7 +7304,7 @@ function adjFetch(list){
   try{const sw=screen.availWidth||1280,sh=screen.availHeight||800,W=Math.min(880,sw-40),H=Math.min(680,sh-60);
     w=window.open(url,'slmAdjBi',`popup=yes,width=${W},height=${H},left=${Math.max(0,(screen.availLeft||0)+sw-W-24)},top=${(screen.availTop||0)+40}`)}catch(e){}
   if(!w){adjStat('err','เบราว์เซอร์ไม่ยอมเปิดหน้าต่าง BI (ป๊อปอัพถูกบล็อก) — กดไอคอนป๊อปอัพที่ช่องที่อยู่ด้านบน เลือก “อนุญาตเสมอ” แล้วกด ค้นหาทั้งหมด อีกครั้ง');return}
-  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0};
+  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0,last:Date.now(),t:{}};
   list.forEach(n=>{const s=ADJ.s[n-1];s.st='run';s.msg=''});adjSave();adjPaintAll();
   adjStat('run',`เปิดหน้าต่าง BI แล้ว · กำลังดึงรายงาน ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)} · ถ้าหน้าต่างขึ้นหน้าเข้าระบบ ให้เข้าระบบ BI ในหน้าต่างนั้นก่อน`);
   adjJob.tm=setInterval(adjWatch,1000);
@@ -7314,29 +7314,37 @@ function adjWatch(){
   if((!j.left.size||j.done)&&!j.doing.size){adjEnd();return}
   let closed=false;try{closed=j.win.closed}catch(e){}
   if(closed&&!j.doing.size){adjEnd('หน้าต่าง BI ถูกปิดก่อนดึงเสร็จ');return}
-  const sec=(Date.now()-j.t0)/1000;
-  if(!j.hello&&j.old&&Date.now()-j.old>6000){adjEnd('','old');return}
-  if(!j.hello&&sec>25&&!j.warned){j.warned=1;adjStat('warn','ยังไม่มีสัญญาณจากหน้าต่าง BI — ถ้าหน้าต่างขึ้นหน้าเข้าระบบ ให้เข้าระบบก่อน · ถ้าเข้าแล้วยังเงียบ แปลว่าเบราว์เซอร์นี้ยังไม่มีสคริปต์ BIP รุ่น 1.7 ใน Tampermonkey: กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง · หรือบันทึกรายงานเป็น PDF ใน BI แล้วลากไฟล์มาวางที่กรอบของช่องนั้น')}
-  if(sec>600)adjEnd('หมดเวลา 10 นาที');
+  const now=Date.now(),sec=(now-j.t0)/1000;
+  if(!j.hello&&j.old&&now-j.old>6000){adjEnd('','old');return}
+  /* nothing at all heard from the BI window: no BIP script is running in it. Say so after 45 s instead of waiting 10 minutes (the script answers within a second or two, also on BI's login page). */
+  if(!j.hello&&!j.old&&sec>45){adjEnd('','none');return}
+  if(!j.hello&&sec>25&&!j.warned){j.warned=1;adjStat('warn','ยังไม่มีสัญญาณจากหน้าต่าง BI (รอได้ถึง 45 วินาที) — ถ้าหน้าต่างขึ้นหน้าเข้าระบบ BI ให้เข้าระบบก่อน')}
+  /* the seconds BI has been working on each box, so a slow BI looks different from a dead one */
+  j.left.forEach(n=>{const s=ADJ.s[n-1],t0=j.t[n];if(!t0||s.st!=='run')return;
+    const m='BI กำลังทำรายงาน… '+Math.round((now-t0)/1000)+' วินาที';if(s.msg===m)return;s.msg=m;
+    const e=document.querySelector(`#adjTbl tr[data-n="${n}"] .adj-msg`);if(e)e.textContent=m;else adjPaint(n)});
+  if(sec>600)adjEnd(j.hello?`BI ไม่ส่งรายงานกลับมาภายใน 10 นาที (หน้าต่าง BI ตอบแล้วแต่รายงานช้าหรือค้าง)`:'หมดเวลา 10 นาที');
 }
 function adjEnd(reason,kind){
   const j=adjJob;if(!j)return;clearInterval(j.tm);adjJob=null;
-  j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='err';s.msg=kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า':reason||'BI ไม่ได้ส่งรายงานกลับมา'}});
+  j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='err';s.msg=kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า':kind==='none'?'ไม่มีสคริปต์ BIP ทำงานในหน้าต่าง BI':reason||'BI ไม่ได้ส่งรายงานกลับมา'}});
   adjSave();adjPaintAll();
   const n=j.list.length;
-  if(kind==='old')adjStat('err','หน้าต่าง BI มีสคริปต์ BIP รุ่นเก่า (ยังไม่รู้จักการดึงรายงานให้แท็บนี้) — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update ใน Tampermonkey แล้วกด ค้นหาทั้งหมด อีกครั้ง');
+  if(kind==='none')adjStat('err','หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ปิดอยู่ · หรือไม่ได้เปิดให้ทำงานบน raadw-app — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
+  else if(kind==='old')adjStat('err','หน้าต่าง BI มีสคริปต์ BIP รุ่นเก่า (ยังไม่รู้จักการดึงรายงานให้แท็บนี้) — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update ใน Tampermonkey แล้วกด ค้นหาทั้งหมด อีกครั้ง');
   else if(reason)adjStat('err',`${reason} · ได้ ${j.ok}/${n} รายการ — กด ค้นหาทั้งหมด เพื่อลองใหม่`);
   else if(j.ok===n)adjStat('ok',`ดึงครบ ${n} รายการแล้ว · รูป ชื่อสินค้า และ COM เข้าช่องแล้ว — กรอก COUNT กับชื่อผู้ตรวจนับ แล้วกด พิมพ์ A4`);
   else adjStat('warn',`ได้ ${j.ok}/${n} รายการ · ช่องที่ไม่สำเร็จดูเหตุผลในคอลัมน์สถานะ แล้วกดปุ่ม ดึง ของช่องนั้นเพื่อลองใหม่ (หรือลากไฟล์ PDF มาวาง)`);
 }
 async function adjOnMsg(d){
   const j=adjJob;if(!j||d.id!==j.id)return;
+  j.last=Date.now();
   if(d.state==='hello'){if(!j.hello){j.hello=Date.now();if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}return}
   if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}return}
   if(d.state==='done'){j.done=1;return}
   const n=+d.slot;if(!(n>=1&&n<=ADJ_N)||!j.left.has(n)||j.doing.has(n))return;const s=ADJ.s[n-1];
   if(String(d.item)!==s.item){j.left.delete(n);return} /* that box got another Item while its report was on the way */
-  if(d.state==='start'){j.login=0;s.st='run';s.msg='BI กำลังทำรายงาน…';adjPaint(n);adjStat('run',`กำลังดึงรายงาน… ได้แล้ว ${j.ok}/${j.list.length} รายการ`);return}
+  if(d.state==='start'){j.login=0;j.t[n]=Date.now();s.st='run';s.msg='BI กำลังทำรายงาน…';adjPaint(n);adjStat('run',`กำลังดึงรายงาน… ได้แล้ว ${j.ok}/${j.list.length} รายการ`);return}
   if(d.state==='ok'&&d.pdf instanceof ArrayBuffer){j.doing.add(n);const ok=await adjTakePdf(n,d.pdf,'bi');j.doing.delete(n);j.left.delete(n);if(ok)j.ok++}
   else if(d.state==='err'){j.left.delete(n);s.st='err';s.msg=String(d.msg||'BI ไม่ได้ส่งรายงานกลับมา').slice(0,240);adjSave();adjPaint(n)}
   else return;
