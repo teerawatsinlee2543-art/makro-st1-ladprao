@@ -1551,6 +1551,10 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 .adj-box{display:flex;flex-direction:column;gap:5px;min-width:0;background:#fff;color:#1d2433;border:1px solid #dfe3ea;border-radius:12px;padding:5px 5px 6px;box-shadow:0 1px 2px #1d24330f,0 12px 22px -16px #1d243366}
 .adj-box.empty{background:transparent;border:2px dashed var(--line);box-shadow:none;color:var(--muted)}
 .adj-box.empty .adj-nums,.adj-box.empty .adj-nm{opacity:.4}
+.adj-box{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.adj-box.cur{border-color:#2f80ed;box-shadow:inset 0 0 0 3px #2f80ed,0 12px 22px -16px #1d243366} /* the box of the row picked on the right sheet (and the other way round) */
+.adj-box.cur.empty{border-style:solid;box-shadow:inset 0 0 0 1px #2f80ed}
+.adj-box.pic .adj-frame{cursor:zoom-in}
 .adj-bt{display:flex;align-items:center;gap:8px;min-width:0;padding:1px 3px 0}
 .adj-bt .mm{flex:none;background:#c62828;color:#fff;border-radius:8px;padding:1px 9px;font-size:12.5px;font-weight:800}
 .adj-bt .ii{flex:none;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -4412,11 +4416,11 @@ function stkLotCard(btn){
 /* Click / tap the PICTURE of a product (every list and card) = a zoom viewer: pinch or mouse wheel to zoom, drag to move, double click = in / out, ✕ / Esc / the dark area = close.
    The name and the rest of the header still open Item Enquiry. */
 function izClose(){const o=document.getElementById('imgZoom');if(o){document.removeEventListener('keydown',o._key,true);o.remove()}}
-function izOpen(src,cap){
+function izOpen(src,cap,nav){ /* nav (optional): d=>{src,cap}|null — gives the previous (-1) / next (+1) picture; adds ‹ › buttons and the ← → keys */
   izClose();
   const ov=document.createElement('div');ov.id='imgZoom';ov.className='iz';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','ซูมรูปสินค้า');
-  ov.innerHTML='<div class="iz-bar"><span class="iz-cap"></span><span class="iz-ctl"><button type="button" data-z="-" aria-label="ซูมออก">−</button><button type="button" data-z="0" class="iz-pct" title="กลับเป็นพอดีหน้าจอ">100%</button><button type="button" data-z="+" aria-label="ซูมเข้า">+</button><button type="button" data-z="x" class="iz-x" aria-label="ปิด">✕</button></span></div><div class="iz-stage"><img alt="" draggable="false"></div><div class="iz-hint">เลื่อนล้อเมาส์ / บีบสองนิ้ว = ซูม · ลากเพื่อเลื่อนรูป · ดับเบิลคลิก = ซูมเข้า/ออก · Esc = ปิด</div>';
-  ov.querySelector('.iz-cap').textContent=cap||'';
+  ov.innerHTML='<div class="iz-bar"><span class="iz-cap"></span><span class="iz-ctl">'+(nav?'<button type="button" data-z="<" aria-label="รูปก่อนหน้า" title="รูปก่อนหน้า (←)">‹</button><button type="button" data-z=">" aria-label="รูปถัดไป" title="รูปถัดไป (→)">›</button>':'')+'<button type="button" data-z="-" aria-label="ซูมออก">−</button><button type="button" data-z="0" class="iz-pct" title="กลับเป็นพอดีหน้าจอ">100%</button><button type="button" data-z="+" aria-label="ซูมเข้า">+</button><button type="button" data-z="x" class="iz-x" aria-label="ปิด">✕</button></span></div><div class="iz-stage"><img alt="" draggable="false"></div><div class="iz-hint">เลื่อนล้อเมาส์ / บีบสองนิ้ว = ซูม · ลากเพื่อเลื่อนรูป · ดับเบิลคลิก = ซูมเข้า/ออก'+(nav?' · ← → = รูปก่อนหน้า / ถัดไป':'')+' · Esc = ปิด</div>';
+  ov.querySelector('.iz-cap').textContent=cap||'';ov.querySelector('.iz-cap').title=cap||'';
   const st=ov.querySelector('.iz-stage'),im=ov.querySelector('img'),pct=ov.querySelector('.iz-pct');
   let s=1,tx=0,ty=0,moved=0,drag=null,pinch=null;const MAX=8,pts=new Map();
   const apply=()=>{im.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';pct.textContent=Math.round(s*100)+'%';st.classList.toggle('zoomed',s>1.01)};
@@ -4434,8 +4438,9 @@ function izOpen(src,cap){
   st.addEventListener('pointerup',e=>{const tap=moved<6&&pts.size===1&&e.target===st;up(e);if(tap)izClose()}); /* a tap on the dark area around the picture closes */
   st.addEventListener('pointercancel',up);
   im.addEventListener('dblclick',e=>{e.preventDefault();s>1.01?zoomAt(1,e.clientX,e.clientY):zoomAt(2.5,e.clientX,e.clientY)});
-  ov.addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z,[cx,cy]=mid();if(z==='x')izClose();else if(z==='0')zoomAt(1,cx,cy);else if(z==='+')zoomAt(s*1.4,cx,cy);else zoomAt(s/1.4,cx,cy)});
-  ov._key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();izClose()}else if(e.key==='+'||e.key==='='){e.preventDefault();const[cx,cy]=mid();zoomAt(s*1.4,cx,cy)}else if(e.key==='-'){e.preventDefault();const[cx,cy]=mid();zoomAt(s/1.4,cx,cy)}else if(e.key==='0'){e.preventDefault();const[cx,cy]=mid();zoomAt(1,cx,cy)}};
+  const go=d=>{const r=nav&&nav(d);if(!r)return;im.src=r.src;const c=ov.querySelector('.iz-cap');c.textContent=r.cap||'';c.title=r.cap||'';s=1;tx=ty=0;apply()}; /* another picture: shown fitted again */
+  ov.addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z,[cx,cy]=mid();if(z==='x')izClose();else if(z==='<')go(-1);else if(z==='>')go(1);else if(z==='0')zoomAt(1,cx,cy);else if(z==='+')zoomAt(s*1.4,cx,cy);else zoomAt(s/1.4,cx,cy)});
+  ov._key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();izClose()}else if(nav&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.stopImmediatePropagation();go(e.key==='ArrowLeft'?-1:1)}else if(e.key==='+'||e.key==='='){e.preventDefault();const[cx,cy]=mid();zoomAt(s*1.4,cx,cy)}else if(e.key==='-'){e.preventDefault();const[cx,cy]=mid();zoomAt(s/1.4,cx,cy)}else if(e.key==='0'){e.preventDefault();const[cx,cy]=mid();zoomAt(1,cx,cy)}};
   document.addEventListener('keydown',ov._key,true);
   im.onerror=()=>{st.innerHTML='<p style="color:#fff;padding:24px;text-align:center">โหลดรูปไม่สำเร็จ</p>'};
   im.src=src;document.body.appendChild(ov);apply();
@@ -7270,7 +7275,7 @@ const ADJ_RA=(()=>{try{return new URL(STOCK_URLS[2]).origin}catch(e){return'http
 const ADJ_BI_PATH='/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo'; /* the report's own address (the person's own words: this one): the BI window opens on it, the job goes after the # */
 const ADJ_STORE=(String(STOCK_URLS[2]).match(/[?&]STORE_ID=0*(\d{1,4})(?!\d)/)||[])[1]||'1';           /* this site's store, from the same link */
 const adjBlank=()=>({item:'',name:'',com:'',comAuto:'',cnt:'',by:'',st:'',msg:'',rep:null});
-let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='',adjBiWin=null,adjPgEl=null,adjPgJob=null,adjPgHide=0,adjPgTm=0,adjCred=null,adjCredBad=false,adjCredRes=null,adjDirect='',adjAutoQ=new Set(),adjAutoTm=0,adjAutoHold='',adjAutoTold=false;
+let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='',adjBiWin=null,adjPgEl=null,adjPgJob=null,adjPgHide=0,adjPgTm=0,adjCred=null,adjCredBad=false,adjCredRes=null,adjDirect='',adjAutoQ=new Set(),adjAutoTm=0,adjAutoHold='',adjAutoTold=false,adjSelRow=null;
 /* the ตรวจนับโดย box takes a person's name; program text that got in (a dragged bookmarklet "javascript:(function(){…", HTML, code) is not a name: never kept, and cleaned out of what was saved before */
 function adjBadName(v){return /^\s*(javascript|data|vbscript):|[<>{}]|\bfunction\s*\(|document\.|createElement|=>/i.test(String(v||''))} /* a function declaration on purpose: adjLoad() runs (hoisted) before this line is reached */
 function adjSetBy(s,v){
@@ -7352,7 +7357,8 @@ function adjBuild(){
     tbl.querySelectorAll('td.xs,td.xa').forEach(t=>t.classList.remove('xs','xa'));
     const rc=xRect();if(!rc)return;
     if(xMulti(rc))for(let r=rc.r0;r<=rc.r1;r++)for(let c=rc.c0;c<=rc.c1;c++){const t=xTd(r,c);if(t)t.classList.add('xs')}
-    const a=xTd(xA.r,xA.c);if(a)a.classList.add('xa')}
+    const a=xTd(xA.r,xA.c);if(a)a.classList.add('xa');
+    adjLinkRow(xA.r)} /* the left display follows the row picked here */
   function xFocus(r,c){const q=xClip(r,c),td=xTd(q.r,q.c);if(!td)return;const inp=td.querySelector('input');
     xA=q;xB=null;xPaintSel();
     if(inp){inp.focus();inp.select()}else td.focus({preventScroll:true});
@@ -7363,6 +7369,10 @@ function adjBuild(){
     try{getSelection().removeAllRanges()}catch(e){}
     if(document.activeElement!==tbl)tbl.focus({preventScroll:true})}
   function xExtend(dr,dc){if(!xA)return;const b=xB||xA;xB=xClip(b.r+dr,b.c+dc);xRange();xPaintSel()}
+  /* a box on the left display picked (or the viewer moved on to it): its whole row is selected here (the blue bar) and brought into view */
+  adjSelRow=n=>{xA={r:n,c:0};xB={r:n,c:5};xRange();xPaintSel();
+    const th=tbl.querySelector(`tr[data-n="${n}"] th.mc`),R=document.querySelector('.adj-right'),hd=R&&R.querySelector('.add-head');
+    if(th&&R&&adjWide())adjScrollIn(R,th,(hd?hd.offsetHeight:0)+6)};
   const xVal=(r,c)=>{const s=ADJ.s[r-1],f=XC[c];
     if(f==='item')return s.item||'';
     if(f==='name')return s.name||adjCatName(s.item)||'';
@@ -7444,6 +7454,13 @@ function adjBuild(){
   grid.addEventListener('dragover',e=>{const f=e.target.closest('.adj-frame');if(!f)return;e.preventDefault();f.classList.add('drop')});
   grid.addEventListener('dragleave',e=>{const f=e.target.closest('.adj-frame');if(f&&!f.contains(e.relatedTarget))f.classList.remove('drop')});
   grid.addEventListener('drop',e=>{const f=e.target.closest('.adj-frame');if(!f)return;e.preventDefault();f.classList.remove('drop');const file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(file)adjFileIn(+f.dataset.n,file)});
+  /* click a box = its row is picked on the right sheet; click its picture = the zoom viewer (Enter on a focused picture box does the same) */
+  grid.addEventListener('click',e=>{const bx=e.target.closest('.adj-box');if(!bx)return;const n=+bx.dataset.n;
+    const fr=e.target.closest('.adj-frame');
+    if(adjSelRow)adjSelRow(n);
+    if(fr){try{fr.focus({preventScroll:true})}catch(x){}} /* the picture box keeps the keyboard (Ctrl+V pastes a picture into it) */
+    if(fr&&adjPng[n-1])adjZoom(n)});
+  grid.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.nodeName==='INPUT')return;const f=e.target.closest&&e.target.closest('.adj-frame');if(!f||!adjPng[+f.dataset.n-1])return;e.preventDefault();adjZoom(+f.dataset.n)});
   grid.addEventListener('paste',e=>{const f=e.target.closest('.adj-frame');if(!f)return;const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind==='file');if(!it)return;e.preventDefault();const file=it.getAsFile();if(file)adjFileIn(+f.dataset.n,file)});
 }
 function adjPaint(n){
@@ -7463,6 +7480,7 @@ function adjPaint(n){
   else{img.removeAttribute('src');img.hidden=true;ph.hidden=false;
     ph.innerHTML=s.st==='run'?'<b>กำลังดึงรายงาน…</b>':s.item?(au&&s.st!=='err'?(nf?`Item <b>${esc(s.item)}</b> ไม่พบชื่อสินค้านี้ในรายการ<br>ตรวจเลขอีกครั้ง · หรือกด ↻ ที่แถว M${n} เพื่อดึงเอง`:`Item <b>${esc(s.item)}</b> รอดึงอัตโนมัติ<br>หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`):`Item <b>${esc(s.item)}</b> รอค้นหา<br>กด ค้นหาทั้งหมด · หรือลากไฟล์ PDF ของรายงานมาวางที่กรอบนี้`):`ว่าง — ใส่เลข Item ที่ช่อง M${n}`}
   bx.querySelector('.ii').textContent=s.item||'';bx.querySelector('.nn').textContent=nm||'';bx.classList.toggle('empty',!s.item&&!p);
+  bx.classList.toggle('pic',!!p);const fr=bx.querySelector('.adj-frame');fr.title=p?'คลิกเพื่อซูมดูรูปรายงานให้ใหญ่ (ตรวจว่าข้อมูลถูกต้อง) · ลากไฟล์ใหม่มาวางทับเพื่อเปลี่ยนรูป':'ลากไฟล์ PDF ของรายงาน (หรือรูป) มาวางที่กรอบนี้ได้ · หรือคลิกกรอบแล้วกด Ctrl+V เพื่อวางรูป';
   bx.querySelector('.v.com').textContent=adjFix(s.com);bx.querySelector('.v.cnt').textContent=adjFix(s.cnt);
   const dv=bx.querySelector('.v.dif');dv.textContent=df===''?'':adjFix(df);dv.className='v dif'+(df===''?'':adjBad(df)?' bad':' ok');
   bx.querySelector('.v.by').textContent=s.by||'';bx.querySelector('.dt').textContent='Date : '+adjPrintDate();
@@ -7480,6 +7498,27 @@ function adjPaintAll(){
   document.querySelectorAll('#adjGrid .adj-pph').forEach(h=>{const p=+h.dataset.pg,on=adjPageOn(p),pr=adjPagePic(p);h.classList.toggle('off',!pr);h.querySelector('i').textContent=pr?'· พิมพ์':on?'· ยังไม่มีรูป ไม่พิมพ์':p?`· ว่าง ไม่พิมพ์ (ใส่เลข Item ที่ M${p*ADJ_PER+1} ถึงจะเปิดหน้านี้)`:'· ว่าง';const g=h.nextElementSibling;if(g)g.hidden=!on&&p>0});
   adjDropLinks();
 }
+/* ---- right sheet <-> left display are linked: pick a row on the right (click any cell or M…) and the display scrolls to its box and marks it blue; click a box and its row is picked on the right.
+   Side by side only (screen 1100 px and wider); on a narrow screen the page would just jump around, so the box is only marked. ---- */
+const adjWide=()=>{try{return matchMedia('(min-width:1100px)').matches}catch(e){return true}};
+function adjScrollIn(box,el,topPad){ /* scroll `box` (a panel with its own scrollbar) only as far as needed to bring `el` fully into view, below its sticky header (topPad px) */
+  const b=box.getBoundingClientRect(),e=el.getBoundingClientRect();
+  if(e.top<b.top+topPad||e.height>b.height-topPad)box.scrollTo({top:Math.max(0,box.scrollTop-(b.top+topPad-e.top)),behavior:'smooth'});
+  else if(e.bottom>b.bottom-8)box.scrollTo({top:box.scrollTop+(e.bottom-b.bottom+8),behavior:'smooth'})}
+function adjLinkRow(n){ /* every pick scrolls again (only when the box is not fully in view), so clicking M2 again after scrolling the display away brings it back */
+  document.querySelectorAll('#adjGrid .adj-box.cur').forEach(b=>b.classList.remove('cur'));
+  const bx=document.querySelector(`#adjGrid .adj-box[data-n="${n}"]`);if(!bx)return;
+  bx.classList.add('cur');
+  const L=document.querySelector('.adj-left');if(!L||!adjWide())return;
+  const hd=L.querySelector('.adj-lh'),pad=(hd?hd.offsetHeight:0)+12;
+  const el=bx.offsetParent===null?document.querySelector(`#adjGrid .adj-pph[data-pg="${Math.floor((n-1)/ADJ_PER)}"]`):bx; /* a page with no Item is folded away: go to its caption */
+  if(el)adjScrollIn(L,el,pad)}
+/* click a picture: the zoom viewer (wheel / pinch / drag / double click), with the box's numbers in the title so the picture can be checked against them; ‹ › (or ← →) go through the other pictures */
+function adjZoom(n){
+  const have=()=>{const a=[];for(let k=1;k<=ADJ_N;k++)if(adjPng[k-1])a.push(k);return a};
+  const cap=k=>{const s=ADJ.s[k-1],nm=s.name||adjCatName(s.item),df=adjDiff(s);return[`M${k}`,s.item?'Item '+s.item:'',nm,`COM ${s.com===''?'-':adjFix(s.com)} · COUNT ${s.cnt===''?'-':adjFix(s.cnt)}${df===''?'':' · DIFF '+adjFix(df)}`].filter(Boolean).join(' · ')};
+  let cur=n;
+  izOpen(adjPng[n-1],cap(n),have().length>1?d=>{const l=have(),i=l.indexOf(cur);if(i<0||l.length<2)return null;cur=l[(i+d+l.length)%l.length];if(adjSelRow)adjSelRow(cur);else adjLinkRow(cur);return{src:adjPng[cur-1],cap:cap(cur)}}:null)}
 /* no-setup helper: one link per Item that asks BI for the report as a PDF straight away (same address the BI-window script uses); if BI shows the PDF, save it and drop it in the box. Not proven with the real BI, so the plain "เปิดรายงานใน BI" link stays */
 function adjDropLinks(){
   const el=$('#adjDropLinks');if(!el)return;
