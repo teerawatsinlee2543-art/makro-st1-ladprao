@@ -1421,9 +1421,21 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 .adj-stat.warn{background:var(--soonbg);border-color:transparent;color:var(--soon)}
 .adj-stat.err{background:#fdecec;border-color:#f5c2c0;color:#b42318}
 .adj-opts{margin-top:10px;align-items:center;font-size:13.5px;color:var(--muted);gap:6px 18px}
-.adj-bm{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.adj-bm{margin:10px 0 0;padding:10px 14px;border:2px solid #e0a82e;border-radius:12px;background:var(--card);font-size:13.5px;color:var(--ink)}
+.adj-bm.ok{border-color:var(--line)}
+.adj-bm.pulse{animation:adjPulse .9s ease-in-out 4}
+@keyframes adjPulse{50%{box-shadow:0 0 0 7px #e0a82e66}}
+.adj-bmhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .adj-bm label{cursor:pointer}
-.adj-bm p{margin:6px 0 0;line-height:1.7}
+.adj-bmstate{font-weight:700;font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--soonbg);color:var(--soon)}
+.adj-bmstate.ok{background:var(--okbg);color:var(--ok)}
+.adj-bmcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 16px;margin-top:10px}
+.adj-bmcol{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.adj-bmcol h4{margin:0 0 4px;font-size:14.5px}
+.adj-bmcol h4 span{font-weight:400;color:var(--muted);font-size:12.5px}
+.adj-bmcol ol{margin:4px 0 0;padding-left:20px;line-height:2.1}
+.btn.adj-step{display:inline-block;text-decoration:none;font-weight:700}
+.adj-ws{margin:8px 0 0;line-height:1.7}
 .adj-bmbtn{display:inline-block;padding:5px 14px;border-radius:8px;background:#1f7a45;color:#fff;font-weight:700;text-decoration:none;cursor:grab;user-select:none}
 .adj-opts input[type=date]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .btn.adj-go{background:#1f7a45;border-color:#1f7a45;color:#fff;font-size:16px;padding:9px 22px}
@@ -1701,21 +1713,40 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
       <h2>Adjust_Movement Stock <span class="muted small" style="font-weight:400">· Daily Stock Movement 14 วัน · 4 รายการ → ใบตรวจนับ A4</span></h2>
       <span class="row w"><button type="button" class="btn adj-go" id="adjGo">ค้นหาทั้งหมด</button><button type="button" class="btn pri" id="adjPrint">พิมพ์ A4</button><button type="button" class="btn danger" id="adjClear">ล้างทั้งหมด</button></span>
     </div>
-    <p class="muted small adj-how">วางเลข Item ได้ทีเดียว 4 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วกด <b>ค้นหาทั้งหมด</b> → หน้าต่าง BI เล็ก ๆ เปิดขึ้นและดึงรายงานให้เอง: รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง 1–4 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b></p>
+    <p class="muted small adj-how">วางเลข Item ได้ทีเดียว 4 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วกด <b>ค้นหาทั้งหมด</b> → หน้า BI เปิดขึ้นและดึงรายงานให้เอง (ต้องมีสคริปต์ในหน้า BI ก่อน: ตั้งค่าครั้งเดียวตามกรอบสีเหลืองข้างล่าง): รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง 1–4 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b></p>
+    <div class="adj-bm" id="adjBm0">
+      <div class="adj-bmhead">
+        <label><input type="checkbox" id="adjBmOn"> <b>เบราว์เซอร์นี้ยังไม่มี Tampermonkey</b> (เช่น Microsoft Edge)</label>
+        <span class="adj-bmstate" id="adjBmState"></span>
+        <button type="button" class="btn sm" id="adjSetupBtn">แสดง / ซ่อนวิธีตั้งค่า</button>
+      </div>
+      <div id="adjBmBox" hidden>
+        <div class="adj-bmcols">
+          <div class="adj-bmcol">
+            <h4>วิธี A · แนะนำ <span>ตั้งค่าครั้งเดียว ต่อไปกด ค้นหาทั้งหมด แล้วรูปเข้าช่องเอง ไม่ต้องกดอะไรอีก</span></h4>
+            <ol>
+              <li><a class="btn adj-step" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener">ติดตั้ง Tampermonkey</a> แล้วกด <b>Get</b> → <b>Add extension</b></li>
+              <li><a class="btn adj-step" id="adjUs2" href="#" target="_blank" rel="noopener">ติดตั้งสคริปต์ BIP</a> แล้วกด <b>Install</b> (ถ้า Tampermonkey บอกให้เปิดสิทธิ์ Allow User Scripts / Developer mode ที่หน้า edge://extensions ให้เปิดตามที่บอก)</li>
+              <li>ปิดแท็บ BI เก่า แล้วกด <b>ค้นหาทั้งหมด</b> ใหม่</li>
+            </ol>
+          </div>
+          <div class="adj-bmcol">
+            <h4>วิธี B · ไม่ติดตั้งอะไร <span>กดปุ่ม 1 ครั้งทุกครั้งที่ค้นหา</span></h4>
+            <ol>
+              <li>กด <b>Ctrl+Shift+B</b> ให้แถบ Favorites โชว์</li>
+              <li>ลากปุ่มเขียวนี้ไปวางบนแถบนั้น (ไม่ต้องกด) → <a id="adjBm" class="adj-bmbtn" href="#" draggable="true" title="ลากไปวางที่แถบ Favorites (ไม่ต้องกดที่นี่)">Shelf-Life BI</a> <button type="button" class="btn sm" id="adjBmCopy" title="ถ้าลากไม่ได้: คัดลอกโค้ด แล้วสร้าง Favorite ใหม่ ใส่โค้ดนี้ในช่องที่อยู่ (URL)">คัดลอกโค้ดปุ่ม</button></li>
+              <li>กด <b>ค้นหาทั้งหมด</b> → แท็บ BI เปิดขึ้น (ถ้า BI ขอเข้าระบบ ให้เข้าระบบก่อน) → กดปุ่ม <b>Shelf-Life BI</b> บนแถบ Favorites <b>1 ครั้งในแท็บ BI</b></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="adj-tblwrap"><table class="adj-tbl" id="adjTbl"><thead><tr><th></th><th style="width:118px">Item</th><th>Name</th><th style="width:104px">COM</th><th style="width:104px">COUNT</th><th style="width:88px">DIFF</th><th style="width:150px">ตรวจนับโดย</th><th>สถานะ</th></tr></thead><tbody></tbody></table></div>
     <datalist id="adjNames"></datalist>
     <div class="adj-sum" id="adjSum"></div>
     <div class="adj-stat" id="adjStat" hidden></div>
     <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ต้องมีสคริปต์ BIP ใน Tampermonkey รุ่น 1.7 ขึ้นไป · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
-    <div class="adj-bm">
-      <label><input type="checkbox" id="adjBmOn"> <b>เบราว์เซอร์นี้ยังไม่มี Tampermonkey</b> (เช่น Microsoft Edge) — เปิด BI เป็นแท็บปกติ แล้วใช้วิธี A หรือ B ข้างล่าง</label>
-      <div id="adjBmBox" hidden>
-        <p class="muted small"><b>วิธี A · แนะนำ (ทำครั้งเดียว แล้วต่อไปกด ค้นหาทั้งหมด รูปเข้าช่องเองโดยไม่ต้องกดอะไรอีก):</b> ① <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener">ติดตั้ง Tampermonkey จาก Edge Add-ons</a> (ปุ่ม Get → Add extension) ② <a id="adjUs2" href="#" target="_blank" rel="noopener">ติดตั้งสคริปต์ BIP</a> → กด Install ③ ถ้า Tampermonkey บอกให้เปิดสิทธิ์ (Allow User Scripts / Developer mode) ที่หน้า edge://extensions ให้เปิดตามที่บอก ④ ปิดแท็บ BI เก่า แล้วกด ค้นหาทั้งหมด ใหม่</p>
-        <p class="muted small"><b>วิธี B · ไม่ติดตั้งอะไร (กดปุ่ม 1 ครั้งทุกครั้งที่ค้นหา):</b> ทำปุ่มครั้งเดียว: ① กด <b>Ctrl+Shift+B</b> ให้แถบ Favorites โชว์ ② ลากปุ่มเขียวนี้ไปวางบนแถบ → <a id="adjBm" class="adj-bmbtn" href="#" draggable="true" title="ลากไปวางที่แถบ Favorites (ไม่ต้องกดที่นี่)">Shelf-Life BI</a> <button type="button" class="btn sm" id="adjBmCopy" title="ถ้าลากไม่ได้: คัดลอกโค้ด แล้วสร้าง Favorite ใหม่ ใส่โค้ดนี้ในช่องที่อยู่ (URL)">คัดลอกโค้ดปุ่ม</button></p>
-        <p class="muted small">ใช้งานวิธี B: กด <b>ค้นหาทั้งหมด</b> → แท็บ BI เปิดขึ้น (ถ้า BI ขอเข้าระบบ ให้เข้าระบบในแท็บนั้นก่อน) → กดปุ่ม <b>Shelf-Life BI</b> บนแถบ Favorites <b>1 ครั้งในแท็บ BI</b> → รูป ชื่อ และ COM เข้าช่องเอง แล้วแท็บ BI ปิดเอง</p>
-      </div>
-      <p class="muted small">ถ้า BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ สคริปต์ในหน้า BI จะขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน แล้วดึงด้วย Web Service ของ BI แบบเดียวกับไฟล์ Excel เดิม (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ ลองครั้งเดียวกันบัญชีถูกล็อก)</p>
-    </div>
+    <p class="muted small adj-ws">ถ้า BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ สคริปต์ในหน้า BI จะขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน แล้วดึงด้วย Web Service ของ BI แบบเดียวกับไฟล์ Excel เดิม (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ ลองครั้งเดียวกันบัญชีถูกล็อก)</p>
   </div>
   <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-grid" id="adjGrid"></div></div>
   <input type="file" id="adjFile" accept=".pdf,application/pdf,image/*" hidden>
@@ -7203,10 +7234,16 @@ function adjPaintAll(){
 }
 /* "ไม่ใช้ Tampermonkey" mode: a bookmark ("Shelf-Life BI") whose address is a few lines of JavaScript that load bip-buyer.user.js into the BI tab when the person clicks it there.
    Same script, same job; the only differences are that the BI page is a normal tab (the Favorites bar shows in it, a small popup has none) and that the script waits for the click. */
-const ADJ_BM_KEY='shelfLifeMonitor.adjBm',ADJ_WAITMSG='รอสคริปต์ในแท็บ BI (Tampermonkey หรือปุ่ม Favorites)';
+const ADJ_BM_KEY='shelfLifeMonitor.adjBm',ADJ_OK_KEY='shelfLifeMonitor.adjScriptOk',ADJ_WAITMSG='รอสคริปต์ในแท็บ BI · ยังไม่ได้ตั้งค่า? ดูกรอบสีเหลืองด้านบน';
+let adjSetupOpen=false;
+function adjScriptOk(){try{return localStorage.getItem(ADJ_OK_KEY)==='1'}catch(e){return false}} /* set the first time a BI window's script answers: from then on the setup box stays folded */
 function adjBmOn(){let v=null;try{v=localStorage.getItem(ADJ_BM_KEY)}catch(e){}return v==null?/\bEdg\//.test(navigator.userAgent):v==='1'}
 function adjBmUrl(){const u=new URL('bip-buyer.user.js',location.href).href;return`javascript:(function(){var d=document,s=d.createElement('script');window.__slmBm=1;s.src='${u}?'+Date.now();d.documentElement.appendChild(s)})()`}
-function adjBmPaint(){const on=adjBmOn();$('#adjBmOn').checked=on;$('#adjBmBox').hidden=!on}
+function adjBmPaint(){
+  const on=adjBmOn(),ok=adjScriptOk(),st=$('#adjBmState');
+  $('#adjBmOn').checked=on;$('#adjBmBox').hidden=!on||(ok&&!adjSetupOpen);
+  st.textContent=ok?'✓ สคริปต์ในหน้า BI เคยตอบแล้ว':'ยังไม่เคยมีสคริปต์ตอบจากหน้า BI';st.className='adj-bmstate'+(ok?' ok':'');
+  $('#adjBm0').classList.toggle('ok',ok);$('#adjSetupBtn').hidden=!on}
 function renderAdj(){
   adjBuild();
   $('#adjStore').textContent=ADJ_STORE;
@@ -7339,6 +7376,12 @@ function adjWatch(){
   let closed=false;try{closed=j.win.closed}catch(e){}
   if(closed&&!j.doing.size){adjEnd('หน้าต่าง BI ถูกปิดก่อนดึงเสร็จ');return}
   const now=Date.now(),sec=(now-j.t0)/1000;
+  /* Favorites / no-Tampermonkey mode and still nothing heard after 8 s: scroll to the yellow setup box and make it blink, so the one-time setup is not missed */
+  if(j.bm&&!j.hello&&!j.nudged&&sec>8){
+    j.nudged=1;adjSetupOpen=true;adjBmPaint();
+    const el=$('#adjBm0');try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){el.scrollIntoView()}
+    el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),4500);
+    toast('แท็บ BI ยังไม่มีสคริปต์ — ทำตามกรอบสีเหลือง (วิธี A หรือ B) ครั้งเดียว',7000)}
   if(!j.hello&&j.old&&now-j.old>6000){adjEnd('','old');return}
   /* nothing at all heard from the BI window: no BIP script is running in it. Say so after 45 s instead of waiting 10 minutes (the script answers within a second or two, also on BI's login page). */
   if(!j.hello&&!j.old&&sec>(j.bm?240:45)){adjEnd('','none');return}
@@ -7364,6 +7407,7 @@ function adjEnd(reason,kind){
 async function adjOnMsg(d){
   const j=adjJob;if(!j||d.id!==j.id)return;
   j.last=Date.now();
+  if(!adjScriptOk()){try{localStorage.setItem(ADJ_OK_KEY,'1')}catch(e){}adjBmPaint()}
   if(d.state==='hello'){if(!j.hello){j.hello=Date.now();j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.msg===ADJ_WAITMSG){s.msg='';adjPaint(n)}});if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}return}
   if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}return}
   if(d.state==='cred'){ /* the BI window could not get the files as web addresses: it asks for the BI name + password to use BI's Web Service like the Excel helper did */
@@ -7408,6 +7452,7 @@ h1{margin:0 0 2.5mm;text-align:center;font:800 21px/1.15 Tahoma,Sarabun,sans-ser
 }
 $('#adjGo').onclick=adjGoAll;
 $('#adjBmOn').onchange=e=>{try{localStorage.setItem(ADJ_BM_KEY,e.target.checked?'1':'0')}catch(x){}adjBmPaint()};
+$('#adjSetupBtn').onclick=()=>{adjSetupOpen=$('#adjBmBox').hidden;adjBmPaint()};
 /* the button is for dragging to the Favorites bar; a click here would only run it on this page */
 $('#adjBm').onclick=e=>{e.preventDefault();toast('ลากปุ่มนี้ไปวางที่แถบ Favorites (กด Ctrl+Shift+B ให้แถบโชว์) — ไม่ต้องกดที่นี่',4500)};
 $('#adjBmCopy').onclick=async()=>{const t=adjBmUrl();try{await navigator.clipboard.writeText(t);toast('คัดลอกโค้ดปุ่มแล้ว — สร้าง Favorite ใหม่ ตั้งชื่อ Shelf-Life BI แล้ววางโค้ดในช่องที่อยู่ (URL)',5000)}catch(x){prompt('คัดลอกโค้ดนี้ (Ctrl+C)',t)}};
