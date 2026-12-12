@@ -46,11 +46,11 @@ h1{font-size:20px;margin:0}
 /* the top band can be hidden: only the tool bar stays, and the small Julian chip in it shows all the time */
 .hdr-tog{border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;line-height:1.5}
 .hdr-tog:hover{color:var(--accent);border-color:var(--accent)}
-nav#tabs .hdr-tog{flex:none;margin-left:6px;padding:4px 10px;font-size:13px;line-height:1;align-self:center;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px}
+nav#tabs .hdr-tog{flex:none;margin-left:10px;padding:4px 10px;font-size:13px;line-height:1;align-self:center;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px}
 nav#tabs .hdr-tog:hover{color:var(--accent);border-color:var(--accent);background:var(--card)}
 body.hdr-off>header{display:none}
 body.hdr-off .jmini{opacity:1;transform:none;pointer-events:auto}
-@media (max-width:700px){#hdrHide{display:none}body.hdr-off .jmini{display:flex!important}}
+@media (max-width:700px){body.hdr-off .jmini{display:flex!important}}
 @media (max-width:520px){.jbadge{width:100%;justify-content:center}.jnum{font-size:34px}}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 nav button{border:0;background:none;color:var(--ink);padding:8px 12px;border-radius:8px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
@@ -1569,7 +1569,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
 </head>
 <body>
 <header>
-  <div class="row" style="align-items:center;gap:10px"><a href="./" id="backMf" class="back-mf" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Makro Finder</a><div class="brandbox"><img src="shrink-icon.png" alt="" class="app-logo" id="appLogo" hidden><h1>Shelf-Life Monitor</h1></div><span class="chip s-err" id="mode">กำลังเชื่อมต่อ…</span><button type="button" class="hdr-tog" id="hdrHide" title="ซ่อนแถบด้านบน (เหลือแถบเครื่องมือ + เลข Julian)">▲ ซ่อนแถบบน</button></div>
+  <div class="row" style="align-items:center;gap:10px"><a href="./" id="backMf" class="back-mf" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Makro Finder</a><div class="brandbox"><img src="shrink-icon.png" alt="" class="app-logo" id="appLogo" hidden><h1>Shelf-Life Monitor</h1></div><span class="chip s-err" id="mode">กำลังเชื่อมต่อ…</span></div>
   <div class="jbadge" title="Julian วันนี้ (ลำดับวันของปี)">
     <div class="jlabel">JULIAN<br>วันนี้</div>
     <div class="jnum" id="todayJ"></div>
@@ -1589,8 +1589,8 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
   <button data-tab="ct">Buyer / Commercial</button>
   <button data-tab="jul">แปลง Julian</button>
   <button data-tab="data">นำเข้า/ส่งออก</button>
+  <button type="button" class="hdr-tog" id="hdrTog" title="ซ่อน / แสดง แถบด้านบน (โลโก้ ชื่อ Julian ตัวใหญ่) — แถบเมนูนี้ยังอยู่ และมีเลข Julian ตัวเล็กให้">▲ ซ่อนแถบบน</button>
   <div class="jmini" id="jmini" aria-hidden="true"><div class="jlabel">JULIAN<br>วันนี้</div><b id="jmNum"></b><div class="jside"><span class="jsub" id="jmY"></span><span class="jdate" id="jmDate"></span></div></div>
-  <button type="button" class="hdr-tog" id="hdrShow" hidden title="แสดงแถบด้านบนกลับมา (โลโก้ ชื่อ และ Julian ตัวใหญ่)">▼</button>
 </nav>
 <main>
 
@@ -7947,8 +7947,8 @@ try{let raf=0;const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(
   new MutationObserver(go).observe($('#tabs'),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});go()}catch(e){}
 /* the top band (logo, title, big Julian) can be hidden; the tool bar stays and its small Julian chip is always shown; the choice is remembered in this browser */
 (()=>{const K='shelfLifeMonitor.hdrOff';let off=false;try{off=localStorage.getItem(K)==='1'}catch(e){}
-  const apply=()=>{document.body.classList.toggle('hdr-off',off);$('#hdrShow').hidden=!off;$('#jmini').setAttribute('aria-hidden',off?'false':'true');try{localStorage.setItem(K,off?'1':'0')}catch(e){}window.dispatchEvent(new Event('resize'))}; /* the tab-bar fitting and the pinned offsets measure again */
-  $('#hdrHide').onclick=()=>{off=true;apply()};$('#hdrShow').onclick=()=>{off=false;apply()};
+  const apply=()=>{document.body.classList.toggle('hdr-off',off);const tg=$('#hdrTog');tg.textContent=off?'▼ แสดงแถบบน':'▲ ซ่อนแถบบน';$('#jmini').setAttribute('aria-hidden',off?'false':'true');try{localStorage.setItem(K,off?'1':'0')}catch(e){}window.dispatchEvent(new Event('resize'))}; /* the tab-bar fitting and the pinned offsets measure again */
+  $('#hdrTog').onclick=()=>{off=!off;apply()};
   if(off)apply()})();
 /* compact Julian in the pinned tab bar once the big badge scrolls away */
 try{new IntersectionObserver(([en])=>$('#jmini').classList.toggle('show',!en.isIntersecting),{threshold:0}).observe(document.querySelector('.jbadge'))}catch(e){$('#jmini').classList.add('show')}
