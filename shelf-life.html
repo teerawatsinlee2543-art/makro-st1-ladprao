@@ -1837,7 +1837,7 @@ nav::-webkit-scrollbar,nav#tabs::-webkit-scrollbar{display:none!important;width:
     <div class="adj-sum" id="adjSum"></div>
     <div class="adj-hint">วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้ง วางที่ช่อง Item ของ M1) · ใช้เหมือน Excel: ลากเลือกหลายช่อง · Ctrl+C คัดลอก · Ctrl+V วางหลายแถว/หลายคอลัมน์ (วางจาก Excel ได้เลย) · Delete ล้าง · ลูกศร / Enter / Tab เลื่อนช่อง · คลิก M1, M2… เลือกทั้งแถว</div>
     <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ดึงผ่านหน้า BI (วิธีเก่า): สคริปต์ BIP ใน Tampermonkey รุ่น 2.1 ขึ้นไป · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
-    <p class="muted small adj-how">วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง M1–M24 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b> (หน้าละ 4 รายการ พิมพ์เฉพาะหน้าที่มี Item)</p>
+    <p class="muted small adj-how">วางเลข Item ได้ทีเดียวสูงสุด 24 ตัว (คัดลอกเป็นแนวตั้งจาก Excel มาวางที่ช่อง Item ของ M1) แล้วเอารายงาน BI เข้าช่อง 2 ทาง: <b>ไม่ต้องตั้งค่า</b> = ลากไฟล์ PDF ที่บันทึกจาก BI มาวางในกรอบข้างล่าง · <b>อัตโนมัติ</b> = กด <b>ค้นหาทั้งหมด</b> (ต้องตั้งสคริปต์ในหน้า BI ก่อน 1 ครั้ง ตามกรอบสีเหลือง) — รูป ชื่อสินค้า และ COM (Stock Com = Total Stock วันล่าสุดในรายงาน) เข้าช่อง M1–M24 เอง · กรอก COUNT (DIFF = COUNT − COM) กับชื่อผู้ตรวจนับ แล้วกด <b>พิมพ์ A4</b> (หน้าละ 4 ช่อง พิมพ์เฉพาะหน้าที่มีรูปรายงานที่ดึงมาแล้ว)</p>
     <div class="adj-drop" id="adjDrop"><b>ไม่ต้องตั้งค่าอะไรเลย (ทำเอง 2 ขั้น):</b> ① <a id="adjOpenBi" href="#" target="_blank" rel="noopener">เปิดรายงานใน BI</a> ใส่ Item แล้วบันทึกรายงานเป็นไฟล์ PDF (ทีละ Item) <span id="adjDropLinks"></span> ② ลากไฟล์ PDF <b>ทั้งหมดทีเดียว</b> มาวางในกรอบนี้ (หรือ <button type="button" class="btn sm" id="adjDropPick">เลือกไฟล์ PDF…</button>) — หน้านี้อ่านเลข Item ในไฟล์แล้วใส่ช่องที่ตรงกันให้เอง พร้อมรูป ชื่อสินค้า และ COM</div>
     <div class="adj-bm" id="adjBm0">
       <div class="adj-bmhead">
@@ -7459,16 +7459,17 @@ function adjPaint(n){
   const dv=bx.querySelector('.v.dif');dv.textContent=df===''?'':adjFix(df);dv.className='v dif'+(df===''?'':adjBad(df)?' bad':' ok');
   bx.querySelector('.v.by').textContent=s.by||'';bx.querySelector('.dt').textContent='Date : '+adjPrintDate();
 }
-const adjPageOn=p=>{for(let k=p*ADJ_PER;k<Math.min(ADJ_N,(p+1)*ADJ_PER);k++)if(ADJ.s[k].item||adjPng[k])return true;return false}; /* page p (0-5) has something to print */
+const adjPageOn=p=>{for(let k=p*ADJ_PER;k<Math.min(ADJ_N,(p+1)*ADJ_PER);k++)if(ADJ.s[k].item||adjPng[k])return true;return false}; /* page p (0-5) has something (an Item or a picture) to show on the display */
+const adjPagePic=p=>{for(let k=p*ADJ_PER;k<Math.min(ADJ_N,(p+1)*ADJ_PER);k++)if(adjPng[k])return true;return false}; /* page p (0-5) is printed: only a sheet with at least one fetched picture */
 function adjPaintAll(){
   if(!adjBuilt)return;for(let n=1;n<=ADJ_N;n++)adjPaint(n);
   const f=ADJ.s.filter(s=>s.item),c=f.filter(s=>s.cnt!=='').length,b=f.filter(s=>adjBad(adjDiff(s))).length;
   $('#adjSum').innerHTML=`สรุป: นับแล้ว <b>${c}</b> / ${f.length} รายการ &nbsp;|&nbsp; <span class="${b?'bad':''}">Diff ไม่เป็น 0 : <b>${b}</b> รายการ</span>`;
-  const pics=adjPng.filter(Boolean).length,np=[0,1,2,3,4,5].filter(adjPageOn).length;
-  $('#adjLsum').textContent=`${f.length} รายการ · มีรูป ${pics} · พิมพ์ ${np||1} หน้า`;
+  const pics=adjPng.filter(Boolean).length,np=[0,1,2,3,4,5].filter(adjPagePic).length;
+  $('#adjLsum').textContent=`${f.length} รายการ · มีรูป ${pics} · ${np?`พิมพ์ ${np} หน้า`:'ไม่มีหน้าให้พิมพ์'}`;
   $('#adjNames').innerHTML=ADJ.names.map(x=>`<option value="${esc(x)}">`).join('');
   /* the page captions on the display: a page with no Item is not printed */
-  document.querySelectorAll('#adjGrid .adj-pph').forEach(h=>{const p=+h.dataset.pg,on=adjPageOn(p);h.classList.toggle('off',!on);h.querySelector('i').textContent=on?'· พิมพ์':p?`· ว่าง ไม่พิมพ์ (ใส่เลข Item ที่ M${p*ADJ_PER+1} ถึงจะเปิดหน้านี้)`:'· ว่าง';const g=h.nextElementSibling;if(g)g.hidden=!on&&p>0});
+  document.querySelectorAll('#adjGrid .adj-pph').forEach(h=>{const p=+h.dataset.pg,on=adjPageOn(p),pr=adjPagePic(p);h.classList.toggle('off',!pr);h.querySelector('i').textContent=pr?'· พิมพ์':on?'· ยังไม่มีรูป ไม่พิมพ์':p?`· ว่าง ไม่พิมพ์ (ใส่เลข Item ที่ M${p*ADJ_PER+1} ถึงจะเปิดหน้านี้)`:'· ว่าง';const g=h.nextElementSibling;if(g)g.hidden=!on&&p>0});
   adjDropLinks();
 }
 /* no-setup helper: one link per Item that asks BI for the report as a PDF straight away (same address the BI-window script uses); if BI shows the PDF, save it and drop it in the box. Not proven with the real BI, so the plain "เปิดรายงานใน BI" link stays */
@@ -7874,14 +7875,13 @@ window.addEventListener('message',e=>{
 });
 /* ---- A4 landscape, 2x2: the Excel printout (title, thick frames, Stock Com / Count / Diff, ตรวจนับโดย / Date) ---- */
 function adjPrint(){
-  /* 4 boxes a sheet, 6 sheets for M1-M24; only the sheets with an Item (or a picture) are printed, and a box without one stays white (nothing printed) — with nothing at all, one blank form */
-  const pages=[0,1,2,3,4,5].filter(adjPageOn),blank=!pages.length;if(blank)pages.push(0);
+  /* 4 boxes a sheet, 6 sheets for M1-M24; only a sheet with at least one fetched picture is printed (no picture anywhere = nothing to print); a printed sheet always shows its 4 frames as on the Excel form, a box without a picture is an empty frame */
+  const pages=[0,1,2,3,4,5].filter(adjPagePic);
+  if(!pages.length){toast('ยังไม่มีรูปรายงานที่ดึงมา — ไม่มีหน้าให้พิมพ์ (กด ค้นหาทั้งหมด ให้ได้รูปก่อน)',4200);return}
   const dt=adjPrintDate(),box=i=>{const s=ADJ.s[i],p=adjPng[i],df=adjDiff(s);
-    if(!blank&&!s.item&&!p)return'<div class="b" style="visibility:hidden"></div>';
     return`<div class="b"><div class="fr">${p?`<img src="${p}" alt="">`:''}</div>`+
       `<div class="f"><b>Stock Com :</b><span class="v">${adjFix(s.com)}</span><b>Count :</b><span class="v">${adjFix(s.cnt)}</span><b>Diff :</b><span class="v${df===''?'':adjBad(df)?' bad':' ok'}">${df===''?'':adjFix(df)}</span></div>`+
       `<div class="f"><b>ตรวจนับโดย</b><span class="v nm">${esc(s.by||'')}</span><b class="dt">Date : ${dt}</b></div></div>`};
-  if(!adjPng.some(Boolean))toast('ยังไม่มีรูปรายงาน — พิมพ์เป็นแบบฟอร์มเปล่า');
   printDoc(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Adjust_Daily_StockMovement_Store ${esc(dt)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
 <style>@page{size:A4 landscape;margin:6mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
