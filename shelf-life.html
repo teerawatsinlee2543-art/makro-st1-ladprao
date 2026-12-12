@@ -1441,6 +1441,32 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 .adj-bmbtn{display:inline-block;padding:5px 14px;border-radius:8px;background:#1f7a45;color:#fff;font-weight:700;text-decoration:none;cursor:grab;user-select:none}
 .adj-opts input[type=date]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .btn.adj-go{background:#1f7a45;border-color:#1f7a45;color:#fff;font-size:16px;padding:9px 22px}
+/* the blue card in the middle of the screen while the Adjust_Movement Stock reports are fetched: what is being fetched, what arrived, what failed; it also asks for the BI name + password right there */
+.adj-pg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;width:min(580px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:#0b3d6e;color:#fff;border-radius:16px;box-shadow:0 14px 46px #0009;padding:16px 20px;font-size:14px;line-height:1.55}
+.adj-pg[hidden]{display:none}
+.adj-pg h4{margin:0 28px 2px 0;font-size:17px;font-weight:800}
+.adj-pg .sub{font-size:13px;opacity:.92;margin:0 0 6px}
+.adj-pg .bar{height:8px;border-radius:5px;background:#ffffff30;overflow:hidden;margin:6px 0 10px}
+.adj-pg .bar i{display:block;height:100%;width:0;background:#7ee0a3;border-radius:5px;transition:width .35s}
+.adj-pg .row{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid #ffffff22}
+.adj-pg .row b{min-width:30px}
+.adj-pg .row .it{min-width:68px;font-variant-numeric:tabular-nums;opacity:.92}
+.adj-pg .row .st{flex:1;min-width:0;overflow-wrap:anywhere}
+.adj-pg .row.ok .st{color:#9df0b8;font-weight:700}
+.adj-pg .row.err .st{color:#ffb4ae;font-weight:700}
+.adj-pg .row.run .st{color:#cfe5ff}
+.adj-pg .x{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#fff;font-size:18px;line-height:1;padding:4px 8px;border-radius:8px;cursor:pointer;opacity:.8}
+.adj-pg .x:hover{background:#ffffff30;opacity:1}
+.adj-pg form{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ffffff18}
+.adj-pg form .why{font-size:13px;margin-bottom:2px}
+.adj-pg form input{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:8px 10px;border:0;border-radius:8px;font:inherit;color:#000;background:#fff}
+.adj-pg .cerr{margin-top:6px;color:#ffd0cc;font-weight:700}
+.adj-pg .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.adj-pg .btn{background:#fff;border:0;color:#0b3d6e;font:inherit;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer}
+.adj-pg .btn.go{background:#1f9d57;color:#fff}
+.adj-pg .note{margin-top:8px;font-size:12px;opacity:.85;line-height:1.5}
+.adj-pg .foot{margin-top:10px}
+@media print{.adj-pg{display:none!important}}
 /* the A4 sheet as it will be printed (paper colours, also in dark mode) */
 .adj-sheet{background:#fff;color:#111;border-color:#d0d5dd}
 .adj-sheet h3{margin:0 0 10px;text-align:center;font-size:21px;font-weight:800;color:#111}
@@ -7148,7 +7174,7 @@ const ADJ_RA=(()=>{try{return new URL(STOCK_URLS[2]).origin}catch(e){return'http
 const ADJ_BI_PATH='/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo'; /* the report's own address (the person's own words: this one): the BI window opens on it, the job goes after the # */
 const ADJ_STORE=(String(STOCK_URLS[2]).match(/[?&]STORE_ID=0*(\d{1,4})(?!\d)/)||[])[1]||'1';           /* this site's store, from the same link */
 const adjBlank=()=>({item:'',name:'',com:'',comAuto:'',cnt:'',by:'',st:'',msg:'',rep:null});
-let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='';
+let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='',adjBiWin=null,adjPgEl=null,adjPgJob=null,adjPgHide=0,adjPgTm=0,adjCred=null,adjCredBad=false,adjCredRes=null;
 function adjLoad(){
   let o=null;try{o=JSON.parse(localStorage.getItem(ADJ_KEY)||'null')}catch(e){}
   const s=[];
@@ -7370,6 +7396,107 @@ async function adjFileIn(n,file){
     const s=ADJ.s[n-1];adjPng[n-1]=url;adjKv('png'+n,url);adjKv('pdf'+n,null);s.st='';s.rep=null;s.msg='รูปจากไฟล์ / คลิปบอร์ด (ไม่ได้อ่านชื่อและ COM)';adjSave();adjPaintAll();return}
   toast('ใช้ได้เฉพาะไฟล์ PDF ของรายงาน หรือรูปภาพ');
 }
+/* ---- the blue card in the middle of the screen: what is being fetched, what arrived, what failed. It also asks for the BI name + password right here, so there is no second window to go to ---- */
+function adjBiAlive(){try{return!!adjBiWin&&!adjBiWin.closed}catch(e){return false}}
+function adjPgBuild(){
+  if(adjPgEl)return adjPgEl;
+  const el=document.createElement('div');el.className='adj-pg';el.hidden=true;el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  el.innerHTML='<button type="button" class="x" data-a="x" title="ซ่อนกรอบนี้ (งานยังดึงต่อ)" aria-label="ซ่อน">✕</button><h4></h4><div class="sub"></div><div class="bar"><i></i></div><div class="rows"></div>'+
+    '<form class="cred" hidden><div class="why"></div><input class="u" name="username" type="text" autocomplete="username" placeholder="ชื่อผู้ใช้ BI" aria-label="ชื่อผู้ใช้ BI"><input class="p" name="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน BI" aria-label="รหัสผ่าน BI"><div class="cerr"></div>'+
+    '<div class="btns"><button type="submit" class="btn go">ดึงรายงาน</button><button type="button" class="btn" data-a="pick">ใช้รหัสที่เบราว์เซอร์จำไว้</button><button type="button" class="btn" data-a="skip">ข้าม</button></div>'+
+    '<div class="note">ส่งไปที่ BI อย่างเดียว · หน้านี้เก็บรหัสไว้ในหน่วยความจำเท่านั้น (ปิดหน้านี้ = ลืม) · อยากให้จำถาวร: ตอนที่ Edge ถามว่าจะบันทึกรหัสผ่านไหม กด “บันทึก” — เบราว์เซอร์เก็บให้เองและเติมให้ครั้งต่อไป</div></form>'+
+    '<div class="foot" hidden><button type="button" class="btn" data-a="closebi">ปิดหน้าต่าง BI</button></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x'){adjPgHide=adjPgJob?adjPgJob.id:'x';el.hidden=true}
+    else if(a==='skip')adjCredDone(null);
+    else if(a==='pick')adjCredPickUi();
+    else if(a==='closebi'){try{adjBiWin&&adjBiWin.close()}catch(x){}adjBiWin=null;adjPgPaint()}});
+  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,u=f.querySelector('.u').value.trim(),p=f.querySelector('.p').value;
+    if(!u||!p){f.querySelector('.cerr').textContent=!u?'ยังไม่ได้ใส่ชื่อผู้ใช้':'ยังไม่ได้ใส่รหัสผ่าน';return}
+    adjCredDone({u,p})});
+  return adjPgEl=el;
+}
+function adjPgPaint(){
+  const j=adjPgJob;if(!j)return;
+  const el=adjPgBuild(),total=j.list.length,now=Date.now();
+  let okN=0,badN=0;
+  const rows=j.list.map(n=>{const s=ADJ.s[n-1];let cls='wait',t=j.hello?'รอคิว':'รอหน้าต่าง BI…';
+    if(j.okSet.has(n)){okN++;cls='ok';t='ได้แล้ว ✓'+(s.name?' · '+s.name:'')}
+    else if(j.final||!j.left.has(n)){badN++;cls='err';const m=s.msg||'BI ไม่ได้ส่งรายงานกลับมา',i=m.indexOf('Web Service: ');t='ไม่ได้ ✗ — '+(i>0?m.slice(i+13):m)} /* the card gives the last reason; the table's status column keeps the whole text */
+    else if(j.t[n]){cls='run';t='กำลังดึง… '+Math.round((now-j.t[n])/1000)+' วินาที'}
+    return`<div class="row ${cls}"><b>M${n}</b><span class="it">${esc(s.item)}</span><span class="st">${esc(t)}</span></div>`}).join('');
+  let head,tone;
+  if(j.final){
+    if(okN===total){head=`ดึงเสร็จแล้ว ${okN}/${total}`;tone='ok'}
+    else if(okN){head=`ดึงได้ ${okN}/${total} — ที่ไม่ได้: ${j.list.filter(n=>!j.okSet.has(n)).map(n=>'M'+n).join(', ')}`;tone='warn'}
+    else{head='ดึงไม่ได้';tone='err'}}
+  else{head=`กำลังดึง Movement Stock · ได้แล้ว ${okN}/${total}`;tone='run'}
+  el.querySelector('h4').textContent=({run:'⏳ ',ok:'✓ ',warn:'⚠ ',err:'✗ '})[tone]+head;
+  el.querySelector('.sub').textContent=j.sub||'';
+  const bi=el.querySelector('.bar i');bi.style.width=Math.max(4,Math.round(100*(okN+badN)/total))+'%';bi.style.background=({run:'#7ee0a3',ok:'#7ee0a3',warn:'#ffd166',err:'#ff8a80'})[tone];
+  el.querySelector('.rows').innerHTML=rows;
+  el.querySelector('.foot').hidden=!(j.final&&adjBiAlive());
+  if(!(adjPgHide&&adjPgHide===j.id)||adjCredRes)el.hidden=false;
+}
+function adjPgStart(reuse){
+  const j=adjJob;if(!j)return;adjPgJob=j;adjPgHide=0;clearTimeout(adjPgTm);
+  j.sub=reuse?'ส่งงานให้หน้าต่าง BI ที่เปิดค้างไว้แล้ว · รอสักครู่…':j.bm?'เปิดแท็บ BI แล้ว · รอสคริปต์ตอบ… (ยังไม่ได้ตั้งค่า? ดูกรอบสีเหลืองด้านบน)':'เปิดหน้าต่าง BI แล้ว · รอสคริปต์ตอบ…';
+  adjPgPaint();
+}
+function adjPgFinal(j,reason,kind){
+  j.final=true;adjPgJob=j;clearTimeout(adjPgTm);
+  const n=j.list.length;
+  j.sub=kind==='none'?(j.bm?'แท็บ BI ไม่ตอบ — ไม่มีสคริปต์ทำงานในแท็บนั้น: ติดตั้ง Tampermonkey (วิธี A) หรือกดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI (วิธี B) · หรือลากไฟล์ PDF มาวางที่กรอบด้านบน':'หน้าต่าง BI ไม่ตอบ — ไม่มีสคริปต์ BIP ทำงานในหน้าต่างนั้น (ดูกรอบสีเหลือง) · หรือลากไฟล์ PDF มาวางที่กรอบด้านบน')
+    :kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้เป็นรุ่นเก่า — อัปเดตสคริปต์ (ลิงก์ในกรอบสีเหลือง) แล้วกด ค้นหาทั้งหมด อีกครั้ง'
+    :j.authBad?'BI ไม่รับชื่อผู้ใช้/รหัสผ่านนี้ — กด ค้นหาทั้งหมด อีกครั้งแล้วใส่ให้ถูก (ใส่ผิดหลายครั้ง บัญชี BI อาจถูกล็อก)'
+    :reason?reason
+    :j.ok===n?'รูป ชื่อสินค้า และ COM เข้าช่องแล้ว — กรอก COUNT กับชื่อผู้ตรวจนับ แล้วกด พิมพ์ A4'
+    :'ดูเหตุผลของแต่ละช่องด้านบน แล้วกดปุ่ม ดึง ของช่องนั้นเพื่อลองใหม่ (หรือลากไฟล์ PDF มาวาง)';
+  adjPgPaint();
+  if(adjPgHide&&adjPgHide===j.id)toast(`ดึง Movement Stock: ได้ ${j.ok}/${n} รายการ`,4000);
+  else if(j.ok===n&&!reason&&!kind)adjPgTm=setTimeout(()=>{if(adjPgJob===j){adjPgHide=j.id;adjPgBuild().hidden=true}},5000); /* everything arrived: the card goes away by itself */
+}
+/* the BI name + password: typed here (or handed over by the browser's own password safe), kept in this page's memory only, sent to the BI window only (never to a database, never to storage) */
+function adjCredSend(j,c,pre){try{j.win.postMessage(c?{type:'slm-adj-cred',v:1,id:j.id,pre:pre?1:0,u:c.u,p:c.p}:{type:'slm-adj-cred',v:1,id:j.id,skip:1},ADJ_RA)}catch(e){}}
+function adjCredApi(){return!!(window.PasswordCredential&&navigator.credentials&&navigator.credentials.get)}
+async function adjCredSilent(){ /* a saved login handed over without any question (only when the browser's "sign in automatically" is on and one login is saved for this site) */
+  try{if(!adjCredApi())return null;const c=await Promise.race([navigator.credentials.get({password:true,mediation:'silent'}),new Promise(r=>setTimeout(()=>r(null),700))]);if(c&&c.id&&c.password)return{u:c.id,p:c.password}}catch(e){}return null}
+async function adjCredPick(){ /* asked by a click: the browser lists the logins it saved for this site */
+  try{if(!adjCredApi())return null;const c=await navigator.credentials.get({password:true,mediation:'required'});if(c&&c.id&&c.password)return{u:c.id,p:c.password}}catch(e){}return null}
+function adjCredStore(c){ /* asks the browser to keep it in ITS OWN password safe (Edge shows "Save password?"); this page saves nothing */
+  try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:c.u,password:c.p,name:c.u})).catch(()=>{})}catch(e){}}
+function adjCredAsk(why,err){
+  return new Promise(res=>{
+    if(adjCredRes)adjCredRes(null);
+    adjCredRes=c=>{adjCredRes=null;res(c)};
+    const el=adjPgBuild(),f=el.querySelector('form');
+    f.hidden=false;f.querySelector('.why').textContent=why;f.querySelector('.cerr').textContent=err||'';
+    adjPgHide=0;el.hidden=false;adjPgPaint();
+    setTimeout(()=>{try{const u=f.querySelector('.u'),p=f.querySelector('.p');(u.value&&!p.value?p:u).focus()}catch(e){}},80)})}
+function adjCredDone(c,noStore){
+  const f=adjPgBuild().querySelector('form'),cb=adjCredRes;
+  f.hidden=true;if(c&&!noStore)adjCredStore(c);
+  setTimeout(()=>{f.querySelector('.u').value='';f.querySelector('.p').value=''},1500);
+  if(cb)cb(c)}
+async function adjCredPickUi(){
+  const c=await adjCredPick();
+  if(c)adjCredDone(c,true);
+  else toast('เบราว์เซอร์ไม่มีรหัสที่จำไว้สำหรับหน้านี้ (หรือไม่รองรับ) — ใส่เองครั้งนี้ แล้วกด “บันทึก” ตอนที่ Edge ถาม ครั้งหน้าจะเติมให้',6500)}
+/* the BI window says it cannot get the files as web addresses and needs the BI name + password for BI's Web Service (what the Excel helper used): answered from memory, else from the browser's password safe, else asked here on the card */
+async function adjCredFlow(j,n){
+  if(j.credBusy)return;j.credBusy=true;
+  try{j.win.postMessage({type:'slm-adj-cred',v:1,id:j.id,ack:1},ADJ_RA)}catch(e){} /* "I will ask": the BI window then shows a short note instead of its own password box */
+  j.left.forEach(m=>{const s=ADJ.s[m-1];if(s.st==='run'){s.msg='รอรหัสผ่าน BI (กรอบสีฟ้ากลางจอ)';adjPaint(m)}});
+  let c=adjCredBad?null:adjCred;
+  if(!c&&!adjCredBad){j.sub='ขอรหัสที่เบราว์เซอร์จำไว้…';adjPgPaint();c=await adjCredSilent()}
+  if(!c){
+    j.sub='ใส่ชื่อผู้ใช้และรหัสผ่าน BI ในกรอบด้านล่าง แล้วกด ดึงรายงาน';adjStat('warn','BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ — ใส่ชื่อผู้ใช้และรหัสผ่าน BI ในกรอบสีฟ้ากลางจอ เพื่อดึงด้วย Web Service แบบเดียวกับไฟล์ Excel (ส่งไปที่ BI อย่างเดียว)');
+    c=await adjCredAsk(`BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ (${n} รายการ) — ใส่ชื่อผู้ใช้และรหัสผ่าน BI เพื่อดึงด้วย Web Service (วิธีเดียวกับไฟล์ Excel)`,adjCredBad?'BI ไม่รับรหัสครั้งก่อน — ตรวจให้ถูกก่อนกดอีกครั้ง (ใส่ผิดหลายครั้ง บัญชี BI อาจถูกล็อก)':'')}
+  j.credBusy=false;
+  if(c){adjCred=c;adjCredBad=false;j.sub='กำลังดึงด้วย Web Service…'}else j.sub='ข้ามวิธี Web Service';
+  adjPgPaint();adjCredSend(j,c,0);
+}
 /* ---- fetching through the BI window ---- */
 function adjGoAll(){
   const has=ADJ.s.map((s,i)=>s.item?i+1:0).filter(Boolean);
@@ -7379,21 +7506,25 @@ function adjGoAll(){
 }
 function adjFetch(list){
   if(adjJob){let open=false;try{open=!adjJob.win.closed}catch(e){}
-    if(open){try{adjJob.win.focus()}catch(e){}toast('กำลังดึงอยู่ในหน้าต่าง BI — รอให้เสร็จก่อน (หรือปิดหน้าต่างนั้นแล้วกดใหม่)',4000);return}
+    if(open){adjPgHide=0;adjPgPaint();toast('กำลังดึงอยู่ — รอให้เสร็จก่อน (ดูกรอบสีฟ้ากลางจอ) หรือปิดหน้าต่าง BI แล้วกดใหม่',4000);return}
     adjEnd('หน้าต่าง BI ถูกปิดก่อนดึงเสร็จ')}
   list=list.filter(n=>ADJ.s[n-1]&&ADJ.s[n-1].item);if(!list.length)return;
   const to=adjToDate(),from=new Date(to.getFullYear(),to.getMonth(),to.getDate()-ADJ_DAYS),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const url=`${ADJ_RA}${ADJ_BI_PATH}#slmadj=${[id,ADJ_STORE,adjDmy(from),adjDmy(to),list.map(n=>n+':'+ADJ.s[n-1].item).join(',')].join('|')}`;
-  let w=null;const bm=adjBmOn();
-  try{const sw=screen.availWidth||1280,sh=screen.availHeight||800,W=Math.min(880,sw-40),H=Math.min(680,sh-60);
-    /* Favorites mode: a normal tab (no feature list), so the Favorites bar is there for the button */
-    w=window.open(url,'slmAdjBi',bm?'':`popup=yes,width=${W},height=${H},left=${Math.max(0,(screen.availLeft||0)+sw-W-24)},top=${(screen.availTop||0)+40}`)}catch(e){}
+  let w=null,reuse=false;const bm=adjBmOn();
+  /* the BI window of the last search is still open (its script does not close it any more): give it the job by changing only its # (no reload, nothing jumps to the front) */
+  if(adjBiAlive()){try{adjBiWin.location.href=url;w=adjBiWin;reuse=true}catch(e){w=null}}
+  if(!w)try{const sw=screen.availWidth||1280,sh=screen.availHeight||800,W=Math.min(520,sw-40),H=Math.min(430,sh-60);
+    /* Favorites mode: a normal tab (no feature list), so the Favorites bar is there for the button; otherwise a small window in the bottom-right corner */
+    w=window.open(url,'slmAdjBi',bm?'':`popup=yes,width=${W},height=${H},left=${Math.max(0,(screen.availLeft||0)+sw-W-16)},top=${Math.max(0,(screen.availTop||0)+sh-H-48)}`)}catch(e){}
   if(!w){adjStat('err','เบราว์เซอร์ไม่ยอมเปิดหน้าต่าง BI (ป๊อปอัพถูกบล็อก) — กดไอคอนป๊อปอัพที่ช่องที่อยู่ด้านบน เลือก “อนุญาตเสมอ” แล้วกด ค้นหาทั้งหมด อีกครั้ง');return}
-  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0,last:Date.now(),t:{},bm};
-  list.forEach(n=>{const s=ADJ.s[n-1];s.st='run';s.msg=bm?ADJ_WAITMSG:''});adjSave();adjPaintAll();
-  adjStat('run',bm?`เปิดแท็บ BI แล้ว · ติดตั้ง Tampermonkey ไว้แล้ว (วิธี A) = รอสักครู่ รูปเข้าเอง (ถ้า BI ขอเข้าระบบ ให้เข้าระบบในแท็บนั้นก่อน) · ยังไม่ติดตั้ง = กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI นั้น 1 ครั้ง (วิธี B) · รอ ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)}`
+  adjBiWin=w;
+  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,okSet:new Set(),t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0,last:Date.now(),t:{},bm,reuse,url,sub:''};
+  list.forEach(n=>{const s=ADJ.s[n-1];s.st='run';s.msg=bm&&!reuse?ADJ_WAITMSG:''});adjSave();adjPaintAll();
+  adjStat('run',reuse?`ส่งงานให้หน้าต่าง BI ที่เปิดค้างไว้แล้ว · กำลังดึง ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)}`:bm?`เปิดแท็บ BI แล้ว · ติดตั้ง Tampermonkey ไว้แล้ว (วิธี A) = รอสักครู่ รูปเข้าเอง (ถ้า BI ขอเข้าระบบ ให้เข้าระบบในแท็บนั้นก่อน) · ยังไม่ติดตั้ง = กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI นั้น 1 ครั้ง (วิธี B) · รอ ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)}`
     :`เปิดหน้าต่าง BI แล้ว · กำลังดึงรายงาน ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)} · ถ้าหน้าต่างขึ้นหน้าเข้าระบบ ให้เข้าระบบ BI ในหน้าต่างนั้นก่อน`);
   adjJob.tm=setInterval(adjWatch,1000);
+  adjPgStart(reuse);
 }
 function adjWatch(){
   const j=adjJob;if(!j)return;
@@ -7401,6 +7532,8 @@ function adjWatch(){
   let closed=false;try{closed=j.win.closed}catch(e){}
   if(closed&&!j.doing.size){adjEnd('หน้าต่าง BI ถูกปิดก่อนดึงเสร็จ');return}
   const now=Date.now(),sec=(now-j.t0)/1000;
+  /* the reused BI window says nothing after 6 s: BI may have loaded a new page in it, which removed the script. Bring it forward once (if the browser allows) so the Favorites button can be pressed there */
+  if(j.reuse&&!j.hello&&!j.reopened&&sec>6){j.reopened=1;try{adjBiWin.focus()}catch(e){}j.sub='หน้าต่าง BI เดิมไม่ตอบ (BI อาจโหลดหน้าใหม่ ทำให้สคริปต์หาย) — ถ้าใช้ปุ่ม Favorites ให้กด “Shelf-Life BI” ในหน้า BI นั้น 1 ครั้ง'}
   /* Favorites / no-Tampermonkey mode and still nothing heard after 8 s: scroll to the yellow setup box and make it blink, so the one-time setup is not missed */
   if(j.bm&&!j.hello&&!j.nudged&&sec>8){
     j.nudged=1;adjSetupOpen=true;adjBmPaint();
@@ -7415,12 +7548,14 @@ function adjWatch(){
   j.left.forEach(n=>{const s=ADJ.s[n-1],t0=j.t[n];if(!t0||s.st!=='run')return;
     const m='BI กำลังทำรายงาน… '+Math.round((now-t0)/1000)+' วินาที';if(s.msg===m)return;s.msg=m;
     const e=document.querySelector(`#adjTbl tr[data-n="${n}"] .adj-msg`);if(e)e.textContent=m;else adjPaint(n)});
-  if(sec>600)adjEnd(j.hello?`BI ไม่ส่งรายงานกลับมาภายใน 10 นาที (หน้าต่าง BI ตอบแล้วแต่รายงานช้าหรือค้าง)`:'หมดเวลา 10 นาที');
+  if(sec>600){adjEnd(j.hello?`BI ไม่ส่งรายงานกลับมาภายใน 10 นาที (หน้าต่าง BI ตอบแล้วแต่รายงานช้าหรือค้าง)`:'หมดเวลา 10 นาที');return}
+  adjPgPaint(); /* the seconds on the blue card */
 }
 function adjEnd(reason,kind){
   const j=adjJob;if(!j)return;clearInterval(j.tm);adjJob=null;
+  if(adjCredRes)adjCredDone(null);adjCredSend(j,null); /* no password question left open, and the BI window stops waiting for one */
   j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='err';s.msg=kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า':kind==='none'?'ไม่มีสคริปต์ BIP ทำงานในหน้าต่าง BI':reason||'BI ไม่ได้ส่งรายงานกลับมา'}});
-  adjSave();adjPaintAll();
+  adjSave();adjPaintAll();adjPgFinal(j,reason,kind);
   const n=j.list.length;
   if(kind==='none'&&j.bm)adjStat('err','รอ 4 นาทีแล้วแท็บ BI ยังไม่ตอบกลับ — ไม่มีสคริปต์ทำงานในแท็บนั้น: ยังไม่ได้ติดตั้ง Tampermonkey (วิธี A) · ยังไม่ได้กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI (วิธี B) · หรือแท็บถูกปิด — ดูวิธีทำใต้ตาราง แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
   else if(kind==='none')adjStat('err',(/\bEdg\//.test(navigator.userAgent)?'หน้านี้เปิดอยู่ใน Microsoft Edge · ถ้า Tampermonkey ติดตั้งไว้ใน Chrome ให้เปิดหน้านี้ใน Google Chrome แทน แล้วทำตามข้างล่าง · ':'')+'หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP รุ่น 1.7 (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ยังเป็นรุ่นเก่า · ปิดอยู่ · หรือเบราว์เซอร์นี้ไม่มี Tampermonkey — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
@@ -7433,20 +7568,27 @@ async function adjOnMsg(d){
   const j=adjJob;if(!j||d.id!==j.id)return;
   j.last=Date.now();
   if(!adjScriptOk()){try{localStorage.setItem(ADJ_OK_KEY,'1')}catch(e){}adjBmPaint()}
-  if(d.state==='hello'){if(!j.hello){j.hello=Date.now();j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.msg===ADJ_WAITMSG){s.msg='';adjPaint(n)}});if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}return}
-  if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}return}
-  if(d.state==='cred'){ /* the BI window could not get the files as web addresses: it asks for the BI name + password to use BI's Web Service like the Excel helper did */
+  if(d.state==='hello'){if(!j.hello){j.hello=Date.now();j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.msg===ADJ_WAITMSG){s.msg='';adjPaint(n)}});if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}
+    j.ver=String(d.ver||'');if(adjCred&&!adjCredBad&&/^[2-9]/.test(j.ver))adjCredSend(j,adjCred,1); /* script 2.0+: hand over the password it will need, so it goes straight to the Web Service */
+    if(!j.login)j.sub='หน้าต่าง BI ตอบแล้ว · กำลังขอรายงาน…';adjPgPaint();return}
+  if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}
+    j.sub='BI ขอให้เข้าระบบ — พิมพ์ชื่อผู้ใช้และรหัสผ่านในหน้าต่าง BI เอง (หน้านี้ไม่เห็นรหัส) แล้วรายงานจะดึงต่อเอง';adjPgPaint();return}
+  if(d.state==='cred'){ /* the BI window could not get the files as web addresses: it needs the BI name + password to use BI's Web Service like the Excel helper did */
     j.hello=j.hello||Date.now();j.login=1;j.t={};
+    if(d.ask){adjCredFlow(j,+d.n||j.left.size);return} /* script 2.0+: the question is asked here, on the blue card */
     j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.msg='รอใส่รหัสผ่าน BI ในหน้าต่าง BI (Web Service)';adjPaint(n)}});
-    adjStat('warn','BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ — หน้าต่าง BI ขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน เพื่อดึงด้วย Web Service แบบเดียวกับไฟล์ Excel (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ) · ใส่แล้วกด ดึงรายงาน');try{j.win.focus()}catch(e){}return}
+    adjStat('warn','BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ — หน้าต่าง BI ขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน เพื่อดึงด้วย Web Service แบบเดียวกับไฟล์ Excel (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ) · ใส่แล้วกด ดึงรายงาน');try{j.win.focus()}catch(e){}
+    j.sub='สคริปต์ BIP ในหน้าต่าง BI เป็นรุ่นเก่า — ใส่ชื่อผู้ใช้และรหัสผ่านในกล่องสีน้ำเงินของหน้าต่าง BI (อัปเดตสคริปต์เป็น 2.0 เพื่อใส่ที่นี่แทน)';adjPgPaint();return}
   if(d.state==='done'){j.done=1;return}
   const n=+d.slot;if(!(n>=1&&n<=ADJ_N)||!j.left.has(n)||j.doing.has(n))return;const s=ADJ.s[n-1];
   if(String(d.item)!==s.item){j.left.delete(n);return} /* that box got another Item while its report was on the way */
-  if(d.state==='start'){j.login=0;j.t[n]=Date.now();s.st='run';s.msg='BI กำลังทำรายงาน…';adjPaint(n);adjStat('run',`กำลังดึงรายงาน… ได้แล้ว ${j.ok}/${j.list.length} รายการ`);return}
-  if(d.state==='ok'&&d.pdf instanceof ArrayBuffer){j.doing.add(n);const ok=await adjTakePdf(n,d.pdf,'bi');j.doing.delete(n);j.left.delete(n);if(ok)j.ok++}
-  else if(d.state==='err'){j.left.delete(n);s.st='err';s.msg=String(d.msg||'BI ไม่ได้ส่งรายงานกลับมา').slice(0,240);adjSave();adjPaint(n)}
+  if(d.state==='start'){j.login=0;j.t[n]=Date.now();s.st='run';s.msg='BI กำลังทำรายงาน…';adjPaint(n);adjStat('run',`กำลังดึงรายงาน… ได้แล้ว ${j.ok}/${j.list.length} รายการ`);if(!j.credBusy)j.sub='กำลังขอรายงานจาก BI…';adjPgPaint();return}
+  if(d.state==='ok'&&d.pdf instanceof ArrayBuffer){j.doing.add(n);const ok=await adjTakePdf(n,d.pdf,'bi');j.doing.delete(n);j.left.delete(n);if(ok){j.ok++;j.okSet.add(n);if(adjCred)adjCredBad=false}}
+  else if(d.state==='err'){j.left.delete(n);s.st='err';s.msg=String(d.msg||'BI ไม่ได้ส่งรายงานกลับมา').slice(0,240);adjSave();adjPaint(n);
+    if(d.auth){adjCred=null;adjCredBad=true;j.authBad=true}} /* BI refused the name/password: forget it, and never try it again on its own (a locked BI account helps nobody) */
   else return;
   if(adjJob===j&&j.left.size)adjStat('run',`ได้แล้ว ${j.ok}/${j.list.length} รายการ · กำลังดึงที่เหลือ…`);
+  adjPgPaint();
 }
 window.addEventListener('message',e=>{
   const j=adjJob;if(!j||e.origin!==ADJ_RA)return;const d=e.data;if(!d||typeof d!=='object')return;
