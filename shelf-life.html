@@ -7632,10 +7632,17 @@ async function adjFetchDirect(list){
   adjCred=c;adjCredBad=false;j.last=Date.now();j.sub='กำลังขอรายงานจาก BI…';
   list.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run')s.msg='รอคิว…'});adjPaintAll();adjPgPaint();
   adjDirectPost({type:'slm-direct-req',v:1,id,store:ADJ_STORE,from:adjDmy(from),to:adjDmy(to),items:list.map(n=>({slot:n,item:ADJ.s[n-1].item})),u:c.u,p:c.p});
+  /* the script answers "ack" at once; when it does not (it is not really there / not listening) this job goes through the BI window instead of hanging */
+  j.ackTm=setTimeout(()=>{if(adjJob!==j||j.acked||(parseFloat(adjDirect)||0)<1.1)return; /* script 1.0 never says ack */
+    clearInterval(j.tm);adjJob=null;adjDirect='';adjDrPaint();
+    list.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='';s.msg=''}});adjSave();
+    toast('สคริปต์ดึงตรงไม่ตอบ — รอบนี้ใช้หน้าต่าง BI แทน (ลองกด Ctrl+F5 ที่หน้านี้ แล้วค้นหาใหม่)',7000);
+    adjFetch(list)},2500);
 }
 function adjOnDirect(d){
   if(d.state==='ready'){adjDirect=String(d.ver||'1');adjDrPaint();return}
   const j=adjJob;if(!j||!j.direct||d.id!==j.id)return;
+  if(d.state==='ack'){j.acked=1;return}
   if(d.state==='err'&&!(+d.slot>=1)){adjEnd(String(d.msg||'สคริปต์ดึงตรงผิดพลาด'));return} /* the script could not even start the job */
   adjOnMsg(d);
 }
@@ -7744,7 +7751,7 @@ async function adjOnMsg(d){
   adjPgPaint();
 }
 window.addEventListener('message',e=>{
-  if(e.data&&typeof e.data==='object'&&e.data.type==='slm-direct'){if(e.origin===location.origin&&e.source===window&&e.data.v===1)adjOnDirect(e.data);return}
+  if(e.data&&typeof e.data==='object'&&e.data.type==='slm-direct'){if(e.origin===location.origin&&e.data.v===1)adjOnDirect(e.data);return} /* same origin only (no e.source test: Tampermonkey's script world may present another window object) */
   const j=adjJob;if(!j||e.origin!==ADJ_RA)return;const d=e.data;if(!d||typeof d!=='object')return;
   if(d.type==='slm-key'){if(e.source===j.win&&!j.old)j.old=Date.now();return} /* every version of the BIP script says hello like this; only v1.7+ also answers the job */
   if(d.type==='slm-adj'&&d.v===1)adjOnMsg(d);

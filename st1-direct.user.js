@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Shelf-Life Monitor ST 1: Movement Stock direct (no BI window)
 // @namespace    https://teerawatsinlee2543-art.github.io/makro-st1-ladprao/direct
-// @version      1.0
+// @version      1.1
 // @description  For the "Adjust_Movement Stock" tab of the ST 1 Shelf-Life Monitor: fetches the Daily_StockMovement_Store_14_Days report of up to 24 Items from BI's Web Service (the same call the Excel helper makes) straight from that page, so no BI tab or window has to open. The BI name + password are typed on the Shelf-Life page for each browser session and are sent to BI only; the PDFs are handed back to that page only. Nothing is stored and nothing goes anywhere else.
 // @match        https://teerawatsinlee2543-art.github.io/makro-st1-ladprao/shelf-life.html*
 // @connect      raadw-app.siammakro.co.th
@@ -20,7 +20,7 @@
      {type:'slm-direct', id, state:'start'|'ok'|'err'|'done', slot, item, pdf, msg, auth}. The address of BI is fixed below, the page cannot choose another one. */
   if (window.__slmDirectLoaded) return;
   window.__slmDirectLoaded = 1;
-  var VER = '1.0',
+  var VER = '1.1',
       BI = 'http://raadw-app.siammakro.co.th:7777',
       REPORT = '/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo',
       ORIGIN = location.origin,
@@ -109,6 +109,7 @@
     if (d.type !== 'slm-direct-req' || d.v !== 1) return;
     q = valid(d);
     if (!q) { post({ id: String(d.id || ''), state: 'err', slot: 0, msg: 'คำขอจากหน้า Shelf-Life ไม่ถูกต้อง' }); return; }
+    post({ id: q.id, state: 'ack' });   /* "got it": the page falls back to the BI window when this does not come within 2.5 s */
     run(q).catch(function (err) { post({ id: q.id, state: 'err', slot: 0, msg: 'สคริปต์ผิดพลาด: ' + String(err && err.message || err) }); });
   });
   post({ state: 'ready', ver: VER });   /* the page learns that the direct way is available */
