@@ -1421,6 +1421,10 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
 .adj-stat.warn{background:var(--soonbg);border-color:transparent;color:var(--soon)}
 .adj-stat.err{background:#fdecec;border-color:#f5c2c0;color:#b42318}
 .adj-opts{margin-top:10px;align-items:center;font-size:13.5px;color:var(--muted);gap:6px 18px}
+.adj-bm{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.adj-bm label{cursor:pointer}
+.adj-bm p{margin:6px 0 0;line-height:1.7}
+.adj-bmbtn{display:inline-block;padding:5px 14px;border-radius:8px;background:#1f7a45;color:#fff;font-weight:700;text-decoration:none;cursor:grab;user-select:none}
 .adj-opts input[type=date]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .btn.adj-go{background:#1f7a45;border-color:#1f7a45;color:#fff;font-size:16px;padding:9px 22px}
 /* the A4 sheet as it will be printed (paper colours, also in dark mode) */
@@ -1703,6 +1707,13 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
     <div class="adj-sum" id="adjSum"></div>
     <div class="adj-stat" id="adjStat" hidden></div>
     <div class="row adj-opts"><label>ถึงวันที่ <input type="date" id="adjTo"></label><span>ย้อนหลัง 14 วัน · สาขา <b id="adjStore"></b></span><span>ต้องมีสคริปต์ BIP ใน Tampermonkey รุ่น 1.7 ขึ้นไป · <a id="adjUs" href="#" target="_blank" rel="noopener">ติดตั้ง / อัปเดตสคริปต์</a></span></div>
+    <div class="adj-bm">
+      <label><input type="checkbox" id="adjBmOn"> <b>ไม่ใช้ Tampermonkey</b> (เช่น Microsoft Edge) — ใช้ปุ่มใน Favorites แทน</label>
+      <div id="adjBmBox" hidden>
+        <p class="muted small">ทำปุ่มครั้งเดียว: ① กด <b>Ctrl+Shift+B</b> ให้แถบ Favorites โชว์ ② ลากปุ่มเขียวนี้ไปวางบนแถบ → <a id="adjBm" class="adj-bmbtn" href="#" draggable="true" title="ลากไปวางที่แถบ Favorites (ไม่ต้องกดที่นี่)">Shelf-Life BI</a> <button type="button" class="btn sm" id="adjBmCopy" title="ถ้าลากไม่ได้: คัดลอกโค้ด แล้วสร้าง Favorite ใหม่ ใส่โค้ดนี้ในช่องที่อยู่ (URL)">คัดลอกโค้ดปุ่ม</button></p>
+        <p class="muted small">ใช้งาน: กด <b>ค้นหาทั้งหมด</b> → แท็บ BI เปิดขึ้น (ถ้า BI ขอเข้าระบบ ให้เข้าระบบในแท็บนั้นก่อน) → กดปุ่ม <b>Shelf-Life BI</b> บนแถบ Favorites <b>1 ครั้งในแท็บ BI</b> → รูป ชื่อ และ COM เข้าช่องเอง แล้วแท็บ BI ปิดเอง</p>
+      </div>
+    </div>
   </div>
   <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-grid" id="adjGrid"></div></div>
   <input type="file" id="adjFile" accept=".pdf,application/pdf,image/*" hidden>
@@ -7187,10 +7198,18 @@ function adjPaintAll(){
   $('#adjSum').textContent=`สรุป: นับแล้ว ${c} / ${f.length} รายการ   |   Diff ไม่เป็น 0 : ${b} รายการ`;
   $('#adjNames').innerHTML=ADJ.names.map(x=>`<option value="${esc(x)}">`).join('');
 }
+/* "ไม่ใช้ Tampermonkey" mode: a bookmark ("Shelf-Life BI") whose address is a few lines of JavaScript that load bip-buyer.user.js into the BI tab when the person clicks it there.
+   Same script, same job; the only differences are that the BI page is a normal tab (the Favorites bar shows in it, a small popup has none) and that the script waits for the click. */
+const ADJ_BM_KEY='shelfLifeMonitor.adjBm';
+function adjBmOn(){let v=null;try{v=localStorage.getItem(ADJ_BM_KEY)}catch(e){}return v==null?/\bEdg\//.test(navigator.userAgent):v==='1'}
+function adjBmUrl(){const u=new URL('bip-buyer.user.js',location.href).href;return`javascript:(function(){var d=document,s=d.createElement('script');window.__slmBm=1;s.src='${u}?'+Date.now();d.documentElement.appendChild(s)})()`}
+function adjBmPaint(){const on=adjBmOn();$('#adjBmOn').checked=on;$('#adjBmBox').hidden=!on}
 function renderAdj(){
   adjBuild();
   $('#adjStore').textContent=ADJ_STORE;
   try{$('#adjUs').href=new URL('bip-buyer.user.js',location.href).href}catch(e){}
+  try{$('#adjBm').href=adjBmUrl()}catch(e){}
+  adjBmPaint();
   const ti=$('#adjTo'),t=adjYmd(new Date());ti.max=t;ti.value=adjTo||t;
   adjPaintAll();adjLoadPics();
 }
@@ -7300,13 +7319,15 @@ function adjFetch(list){
   list=list.filter(n=>ADJ.s[n-1]&&ADJ.s[n-1].item);if(!list.length)return;
   const to=adjToDate(),from=new Date(to.getFullYear(),to.getMonth(),to.getDate()-ADJ_DAYS),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const url=`${ADJ_RA}/xmlpserver/#slmadj=${[id,ADJ_STORE,adjDmy(from),adjDmy(to),list.map(n=>n+':'+ADJ.s[n-1].item).join(',')].join('|')}`;
-  let w=null;
+  let w=null;const bm=adjBmOn();
   try{const sw=screen.availWidth||1280,sh=screen.availHeight||800,W=Math.min(880,sw-40),H=Math.min(680,sh-60);
-    w=window.open(url,'slmAdjBi',`popup=yes,width=${W},height=${H},left=${Math.max(0,(screen.availLeft||0)+sw-W-24)},top=${(screen.availTop||0)+40}`)}catch(e){}
+    /* Favorites mode: a normal tab (no feature list), so the Favorites bar is there for the button */
+    w=window.open(url,'slmAdjBi',bm?'':`popup=yes,width=${W},height=${H},left=${Math.max(0,(screen.availLeft||0)+sw-W-24)},top=${(screen.availTop||0)+40}`)}catch(e){}
   if(!w){adjStat('err','เบราว์เซอร์ไม่ยอมเปิดหน้าต่าง BI (ป๊อปอัพถูกบล็อก) — กดไอคอนป๊อปอัพที่ช่องที่อยู่ด้านบน เลือก “อนุญาตเสมอ” แล้วกด ค้นหาทั้งหมด อีกครั้ง');return}
-  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0,last:Date.now(),t:{}};
-  list.forEach(n=>{const s=ADJ.s[n-1];s.st='run';s.msg=''});adjSave();adjPaintAll();
-  adjStat('run',`เปิดหน้าต่าง BI แล้ว · กำลังดึงรายงาน ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)} · ถ้าหน้าต่างขึ้นหน้าเข้าระบบ ให้เข้าระบบ BI ในหน้าต่างนั้นก่อน`);
+  adjJob={id,win:w,list,left:new Set(list),doing:new Set(),ok:0,t0:Date.now(),hello:0,old:0,login:0,done:0,warned:0,tm:0,last:Date.now(),t:{},bm};
+  list.forEach(n=>{const s=ADJ.s[n-1];s.st='run';s.msg=bm?'รอกดปุ่ม Favorites ในแท็บ BI':''});adjSave();adjPaintAll();
+  adjStat('run',bm?`เปิดแท็บ BI แล้ว · กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI นั้น 1 ครั้ง (ถ้า BI ขอเข้าระบบ ให้เข้าระบบก่อน แล้วค่อยกดปุ่ม) · รอ ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)}`
+    :`เปิดหน้าต่าง BI แล้ว · กำลังดึงรายงาน ${list.length} รายการ (${list.map(n=>'M'+n).join(', ')}) ถึงวันที่ ${adjDmy(to)} · ถ้าหน้าต่างขึ้นหน้าเข้าระบบ ให้เข้าระบบ BI ในหน้าต่างนั้นก่อน`);
   adjJob.tm=setInterval(adjWatch,1000);
 }
 function adjWatch(){
@@ -7317,8 +7338,8 @@ function adjWatch(){
   const now=Date.now(),sec=(now-j.t0)/1000;
   if(!j.hello&&j.old&&now-j.old>6000){adjEnd('','old');return}
   /* nothing at all heard from the BI window: no BIP script is running in it. Say so after 45 s instead of waiting 10 minutes (the script answers within a second or two, also on BI's login page). */
-  if(!j.hello&&!j.old&&sec>45){adjEnd('','none');return}
-  if(!j.hello&&sec>25&&!j.warned){j.warned=1;adjStat('warn','ยังไม่มีสัญญาณจากหน้าต่าง BI (รอได้ถึง 45 วินาที) — ถ้าหน้าต่างขึ้นหน้าเข้าระบบ BI ให้เข้าระบบก่อน')}
+  if(!j.hello&&!j.old&&sec>(j.bm?240:45)){adjEnd('','none');return}
+  if(!j.hello&&sec>(j.bm?20:25)&&!j.warned){j.warned=1;adjStat('warn',j.bm?'ยังไม่ได้กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI — กดได้เมื่อหน้า BI โหลดเสร็จ (ถ้าขึ้นหน้า Sign In ให้เข้าระบบก่อน แล้วค่อยกดปุ่ม) · ยังไม่มีปุ่มนี้ในแถบ Favorites? ดูวิธีทำใต้ตาราง':'ยังไม่มีสัญญาณจากหน้าต่าง BI (รอได้ถึง 45 วินาที) — ถ้าหน้าต่างขึ้นหน้าเข้าระบบ BI ให้เข้าระบบก่อน')}
   /* the seconds BI has been working on each box, so a slow BI looks different from a dead one */
   j.left.forEach(n=>{const s=ADJ.s[n-1],t0=j.t[n];if(!t0||s.st!=='run')return;
     const m='BI กำลังทำรายงาน… '+Math.round((now-t0)/1000)+' วินาที';if(s.msg===m)return;s.msg=m;
@@ -7330,7 +7351,8 @@ function adjEnd(reason,kind){
   j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.st='err';s.msg=kind==='old'?'สคริปต์ BIP ในเบราว์เซอร์นี้ยังเป็นรุ่นเก่า':kind==='none'?'ไม่มีสคริปต์ BIP ทำงานในหน้าต่าง BI':reason||'BI ไม่ได้ส่งรายงานกลับมา'}});
   adjSave();adjPaintAll();
   const n=j.list.length;
-  if(kind==='none')adjStat('err',(/\bEdg\//.test(navigator.userAgent)?'หน้านี้เปิดอยู่ใน Microsoft Edge · ถ้า Tampermonkey ติดตั้งไว้ใน Chrome ให้เปิดหน้านี้ใน Google Chrome แทน แล้วทำตามข้างล่าง · ':'')+'หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP รุ่น 1.7 (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ยังเป็นรุ่นเก่า · ปิดอยู่ · หรือเบราว์เซอร์นี้ไม่มี Tampermonkey — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
+  if(kind==='none'&&j.bm)adjStat('err','รอ 4 นาทีแล้วแท็บ BI ยังไม่ตอบกลับ — ยังไม่ได้กดปุ่ม Favorites “Shelf-Life BI” ในแท็บ BI นั้น (หรือแท็บถูกปิด / ยังไม่ได้ทำปุ่มนี้: ดูวิธีทำใต้ตาราง) · แก้แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
+  else if(kind==='none')adjStat('err',(/\bEdg\//.test(navigator.userAgent)?'หน้านี้เปิดอยู่ใน Microsoft Edge · ถ้า Tampermonkey ติดตั้งไว้ใน Chrome ให้เปิดหน้านี้ใน Google Chrome แทน แล้วทำตามข้างล่าง · ':'')+'หน้าต่าง BI เปิดแล้วแต่ไม่ตอบกลับหน้านี้เลยภายใน 45 วินาที = ไม่มีสคริปต์ BIP รุ่น 1.7 (Tampermonkey) ทำงานในหน้าต่างนั้น: ยังไม่ได้ติดตั้ง · ยังเป็นรุ่นเก่า · ปิดอยู่ · หรือเบราว์เซอร์นี้ไม่มี Tampermonkey — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update แล้วกด ค้นหาทั้งหมด อีกครั้ง · ระหว่างนี้ใช้ปุ่ม PDF / ลากไฟล์รายงานมาวางที่กรอบได้');
   else if(kind==='old')adjStat('err','หน้าต่าง BI มีสคริปต์ BIP รุ่นเก่า (ยังไม่รู้จักการดึงรายงานให้แท็บนี้) — กดลิงก์ “ติดตั้ง / อัปเดตสคริปต์” ด้านล่าง กดติดตั้ง / Update ใน Tampermonkey แล้วกด ค้นหาทั้งหมด อีกครั้ง');
   else if(reason)adjStat('err',`${reason} · ได้ ${j.ok}/${n} รายการ — กด ค้นหาทั้งหมด เพื่อลองใหม่`);
   else if(j.ok===n)adjStat('ok',`ดึงครบ ${n} รายการแล้ว · รูป ชื่อสินค้า และ COM เข้าช่องแล้ว — กรอก COUNT กับชื่อผู้ตรวจนับ แล้วกด พิมพ์ A4`);
@@ -7378,6 +7400,10 @@ h1{margin:0 0 2.5mm;text-align:center;font:800 21px/1.15 Tahoma,Sarabun,sans-ser
 <body><div class="pg"><h1>Adjust_Daily_StockMovement_Store</h1><div class="g">${[0,1,2,3].map(box).join('')}</div></div></body></html>`);
 }
 $('#adjGo').onclick=adjGoAll;
+$('#adjBmOn').onchange=e=>{try{localStorage.setItem(ADJ_BM_KEY,e.target.checked?'1':'0')}catch(x){}adjBmPaint()};
+/* the button is for dragging to the Favorites bar; a click here would only run it on this page */
+$('#adjBm').onclick=e=>{e.preventDefault();toast('ลากปุ่มนี้ไปวางที่แถบ Favorites (กด Ctrl+Shift+B ให้แถบโชว์) — ไม่ต้องกดที่นี่',4500)};
+$('#adjBmCopy').onclick=async()=>{const t=adjBmUrl();try{await navigator.clipboard.writeText(t);toast('คัดลอกโค้ดปุ่มแล้ว — สร้าง Favorite ใหม่ ตั้งชื่อ Shelf-Life BI แล้ววางโค้ดในช่องที่อยู่ (URL)',5000)}catch(x){prompt('คัดลอกโค้ดนี้ (Ctrl+C)',t)}};
 $('#adjPrint').onclick=adjPrint;
 $('#adjClear').onclick=async()=>{
   if(!ADJ.s.some(s=>s.item||s.com||s.cnt)&&!adjPng.some(Boolean))return;

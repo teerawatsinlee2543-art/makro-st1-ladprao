@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Shelf-Life Monitor: send the BIP Buyer ID back
 // @namespace    https://teerawatsinlee2543-art.github.io/makro-finder/
-// @version      1.7
+// @version      1.8
 // @description  (1) Reads "Buyer ID" off the BIP Item Enquiry report and sends it back to the Shelf-Life Monitor page that opened this window (nothing is sent anywhere else). (2) On the Daily_StockMovement_Store_14_Days report opened from the "Stock Movement 14 วัน" button, chooses the store named in that link (STORE_ID; ST 1 ลาดพร้าว sends 1), fills in the Item No. and presses Apply. (3) A small zoom bar (− + ⤢ fit width) in both BIP windows. (4) The keys ← → (or , and . = the "<" ">" keys) pressed in a BIP window tell the Shelf-Life Monitor page to go to the previous / next item (the ‹ › buttons of its lifted card). (5) For the "Adjust_Movement Stock" tab: in the BI window that tab opens, downloads the Daily_StockMovement_Store_14_Days report of up to 4 Items as PDF with this browser's own BI login and hands the files to that tab (to the Shelf-Life Monitor site only); never touches the BI password box.
 // @match        http://bip-app.siammakro.co.th:9714/*
 // @match        http://raadw-app.siammakro.co.th:7777/*
@@ -12,6 +12,9 @@
 // ==/UserScript==
 (function () {
   'use strict';
+  /* Runs once per page: Tampermonkey and the "Shelf-Life BI" Favorites button (a bookmark that loads this very file, for browsers without Tampermonkey, e.g. Edge) may both load it. */
+  if (window.__slmBipLoaded) return;
+  window.__slmBipLoaded = 1;
   function slmBipSender(origin,once){
     var seen='',chip=null;
     function say(m,ok){if(!document.body)return;if(!chip){chip=document.createElement('div');chip.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99999;padding:5px 12px;border-radius:8px;font:13px sans-serif;color:#fff;box-shadow:0 2px 8px #0005';document.body.appendChild(chip)}chip.style.background=ok?'#1f7a45':'#555';chip.textContent=m}
@@ -229,14 +232,17 @@
       else paint('Shelf-Life · ได้ '+got+'/'+all+' รายการ — ปิดหน้าต่างนี้ได้ แล้วกด ดึง ที่ช่องนั้นในแท็บ Adjust_Movement Stock เพื่อลองใหม่','#9a3412')}
     function tick(){
       if(busy){again=true;return}
-      var j=current();if(!j)return;
+      var j=current();
+      if(!j){ /* started from the Favorites button on a page that has no job (no # in the address and none kept from before): say so instead of doing nothing */
+        if(window.__slmBm&&!noJob){noJob=true;show('Shelf-Life · Adjust_Movement Stock',['ไม่พบงานดึงรายงานในหน้านี้','กด ค้นหาทั้งหมด ในแท็บ Adjust_Movement Stock ของ Shelf-Life ก่อน (ถ้าเพิ่งเข้าระบบ BI ให้กด ค้นหาทั้งหมด อีกครั้ง แล้วกดปุ่ม Favorites นี้อีกที)'],'#555')}
+        return}
       if(!window.opener){show('Shelf-Life · Adjust_Movement Stock',['เปิดหน้าต่างนี้จากปุ่ม ค้นหาทั้งหมด ในแท็บ Adjust_Movement Stock ของ Shelf-Life Monitor'],'#555');return}
-      post({id:j.id,state:'hello',ver:'1.7'});
+      post({id:j.id,state:'hello',ver:'1.8'});
       if(pwShown()){loginWait=true;sawPw=true;post({id:j.id,state:'login'});
         show('Shelf-Life · Adjust_Movement Stock',['เข้าระบบ BI Publisher ในหน้านี้ก่อน (พิมพ์ชื่อผู้ใช้และรหัสผ่านเอง)','เข้าแล้วจะดึงรายงานต่อให้เอง '+j.items.length+' รายการ'],'#8a5a00');return}
       loginWait=false;busy=true;
       run(j).then(function(){busy=false;if(again){again=false;tick()}},function(e){busy=false;show('Shelf-Life · ดึงรายงานไม่สำเร็จ',[String(e&&e.message||e)],'#9a3412')})}
-    var has=!!current(),sawPw=false;
+    var has=!!current(),sawPw=false,noJob=false;
     window.addEventListener('hashchange',tick);   /* the tab sends the next job to this same window */
     setInterval(function(){if(loginWait&&sawPw&&!busy&&!pwShown())tick()},2000);   /* BI's login box went away without a new page: signed in */
     tick();
