@@ -5816,7 +5816,7 @@ function ilXlsxStyle(){return IL_XS||(IL_XS=new Promise((ok,no)=>{const keep=win
   s.onerror=()=>{back();s.remove();IL_XS=null;no(Error('load xlsx-js-style'))};document.head.append(s)}))}
 async function ilExport(p){
   const m=ilBuild(p);if(p==='dms')ilSetHi(m);const rows=ilVisible(p,m);if(!rows.length)return;await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
-  if(p==='neg'){ /* laid out like the user's sample of 2026-12-11 (it replaced the 2026-12-10 "picture 3" one): Division · Dept No · Class · Art No / Item No. (green) · Descr · USOH (orange header, red) · ASOH (blue) · MINUS (yellow header, light-yellow cells; user's sample of 2026-12-12 = USOH + ASOH, written as the formula SUM(F:G) so it follows an edit) · DMS · Last Delday · Last Saleday · Selling Price;
+  if(p==='neg'){ /* laid out like the user's sample of 2026-12-11 (it replaced the 2026-12-10 "picture 3" one): Division · Dept No · Class · Art No / Item No. (green) · Descr · USOH (orange header, red) · ASOH (blue) · MINUS (yellow header FFFF00, cells FFFEA9; user's sample of 2026-12-12 = USOH + ASOH, written as the formula SUM(F:G) so it follows an edit) · DMS · Last Delday · Last Saleday · Selling Price;
        header in row 1 with Excel's filter buttons (AutoFilter: "เวลา filter"), rows in the order of the imported file (the page's filters still apply).
        "Art Grp Sub No" (always empty: it came from the separate item-class register) was dropped; Class = the ItemList's Class (the sample's "1" was made up - the real ones are 15, 501, 504 …).
        Similar items (ilNegRows, box "แสดงสินค้าใกล้เคียงที่มี Stock"): each family of negative items is followed by its similar items with stock as light-green rows, plus a column M
@@ -5825,7 +5825,7 @@ async function ilExport(p){
        Both stock columns come from the one imported file (user's choice 2026-12-10, replacing the "อัปเดต ASOH (ItemList)" button of the same day): Stock (USOH) = USOH, the unavailable stock (blank when the file has none, e.g. a Monitor file with no ItemList to fill it from); ASOH = the stock this page lists (r.a). Selling Price = the file's price (blank when 0).
        Colours need xlsx-js-style (SheetJS + cell styles), loaded only here and kept out of the page's XLSX (ilXlsxStyle); offline / blocked = the same file without colours; CSV button = plain capture as before. Empty cells hold '' so their borders are written (SheetJS never writes empty cells).
        Header "USOH" (was "Stock (USOH)" for an hour; renamed by the user's sample). Rows = items negative on EITHER side (ilElig / it.nq).
-       Re-importing this file: 'ASOH' is read as the stock (a), 'USOH' as u, 'Class' as the class (IL_MON_COLS); MINUS is a derived column and is ignored. Art No values are grey (sample 2026-12-12; they were green 00B050 before) */
+       Re-importing this file: 'ASOH' is read as the stock (a), 'USOH' as u, 'Class' as the class (IL_MON_COLS); MINUS is a derived column and is ignored. Art No values: black + centred (green 00B050 + right-aligned before); MINUS cells FFFEA9 (all read off the user's screenshot of 2026-12-12 with a pixel scan) */
     const dt=ms=>ms==null?'':new Date(ms),num=v=>/^\d+$/.test(String(v??''))?+v:(v||'');
     const at=new Map(((ILT.neg&&ILT.neg.rows)||[]).map((r,i)=>[r,i])),ix=it=>at.has(it.r)?at.get(it.r):1e9;
     rows.sort((a,c)=>ix(a)-ix(c));
@@ -5834,10 +5834,10 @@ async function ilExport(p){
     const out=list.map(({it,of})=>{const r=it.r;
       return[SHR_DEPT[it.dp]||it.dlbl||'',it.dp?+it.dp:'',num(it.cn),num(it.itemNo),it.desc,typeof r.u==='number'?r.u:null,it.a,Math.round(((typeof r.u==='number'?r.u:0)+(+it.a||0))*1000)/1000,Math.round(r.a28*100)/100,dt(r.ld),dt(r.ls),r.pr>0?r.pr:null,...(nSim?[of?of.join(', '):'']:[])]});
     const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([head,...out],{cellDates:true,dateNF:'d/m/yyyy'});
-    ws['!cols']=[18.5,9,8,15.7,40,13,11,11,8,12,12,12,18].slice(0,head.length).map(w=>({wch:w}));ws['!rows']=[{hpt:21}];
+    ws['!cols']=[18.5,9,8,15.7,40,13,11,10.8,8,12,12,12,18].slice(0,head.length).map(w=>({wch:w}));ws['!rows']=[{hpt:21}];
     const COLS='ABCDEFGHIJKLM'.slice(0,head.length),ln={style:'thin',color:{rgb:'A6A6A6'}},box={top:ln,bottom:ln,left:ln,right:ln},
-      HF={D:'70AD47',F:'ED7D31',G:'0070C0',H:'FFFF00'},FC={D:'7F7F7F',F:'FF0000',G:'0070C0',M:'375623'},   /* header fill (others grey; M light green) · value colour: Art No grey, USOH red, ASOH blue, ใกล้เคียงกับ dark green · MINUS: yellow header, light-yellow cells */
-      NF={F:'#,##0.00',G:'#,##0.00#',H:'0.00',I:'0.00',J:'d/m/yyyy',K:'d/m/yyyy',L:'#,##0.00'},AL={A:'center',B:'center',C:'center',E:'left',J:'center',K:'center',M:'left'},SIM={patternType:'solid',fgColor:{rgb:'E2EFDA'}},YEL={patternType:'solid',fgColor:{rgb:'FFFF99'}};
+      HF={D:'70AD47',F:'ED7D31',G:'0070C0',H:'FFFF00'},FC={F:'FF0000',G:'0070C0',M:'375623'},   /* header fill (others grey; M light green) · value colour: USOH red, ASOH blue, ใกล้เคียงกับ dark green, everything else (Art No too) black · MINUS: yellow header FFFF00, cells FFFEA9 - all measured from the user's screenshot of 2026-12-12 */
+      NF={F:'#,##0.00',G:'#,##0.00#',H:'0.00',I:'0.00',J:'d/m/yyyy',K:'d/m/yyyy',L:'#,##0.00'},AL={A:'center',B:'center',C:'center',D:'center',E:'left',J:'center',K:'center',M:'left'},SIM={patternType:'solid',fgColor:{rgb:'E2EFDA'}},YEL={patternType:'solid',fgColor:{rgb:'FFFEA9'}};
     for(let i=2;i<=out.length+1;i++)if(ws['H'+i])ws['H'+i].f='SUM(F'+i+':G'+i+')';   /* MINUS = USOH + ASOH (the cached value is already in the cell) */
     for(const c of COLS){const h=ws[c+'1'];
       if(h)h.s={font:{bold:true,color:{rgb:HF[c]&&c!=='H'?'FFFFFF':'000000'}},fill:{patternType:'solid',fgColor:{rgb:HF[c]||(c==='M'?'C6E0B4':'D9D9D9')}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:box};
