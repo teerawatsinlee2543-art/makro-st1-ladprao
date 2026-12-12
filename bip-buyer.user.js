@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Shelf-Life Monitor: send the BIP Buyer ID back
 // @namespace    https://teerawatsinlee2543-art.github.io/makro-finder/
-// @version      1.8
+// @version      1.9
 // @description  (1) Reads "Buyer ID" off the BIP Item Enquiry report and sends it back to the Shelf-Life Monitor page that opened this window (nothing is sent anywhere else). (2) On the Daily_StockMovement_Store_14_Days report opened from the "Stock Movement 14 วัน" button, chooses the store named in that link (STORE_ID; ST 1 ลาดพร้าว sends 1), fills in the Item No. and presses Apply. (3) A small zoom bar (− + ⤢ fit width) in both BIP windows. (4) The keys ← → (or , and . = the "<" ">" keys) pressed in a BIP window tell the Shelf-Life Monitor page to go to the previous / next item (the ‹ › buttons of its lifted card). (5) For the "Adjust_Movement Stock" tab: in the BI window that tab opens, downloads the Daily_StockMovement_Store_14_Days report of up to 4 Items as PDF with this browser's own BI login and hands the files to that tab (to the Shelf-Life Monitor site only); never touches the BI password box.
 // @match        http://bip-app.siammakro.co.th:9714/*
 // @match        http://raadw-app.siammakro.co.th:7777/*
@@ -170,7 +170,7 @@
       (lines||[]).forEach(function(t){var d=document.createElement('div');d.textContent=t;box.appendChild(d)})}
     function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
     /* BI's login page = a password box the person can see (a hidden one somewhere on a BI page does not count) */
-    function pwShown(){return [].some.call(document.querySelectorAll('input[type=password]'),function(e){return e.offsetWidth>0||e.offsetHeight>0||e.getClientRects().length>0})}
+    function pwShown(){return [].some.call(document.querySelectorAll('input[type=password]:not([data-slm])'),function(e){return e.offsetWidth>0||e.offsetHeight>0||e.getClientRects().length>0})}
     async function get(u){
       var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},240000);
       try{
@@ -191,7 +191,7 @@
     async function one(j,item){
       var p='&_paramsPM_LOC='+encodeURIComponent(j.store)+'&_paramsPM_ITEM='+encodeURIComponent(item)+'&_paramsPM_FROM_DATE='+j.from+'&_paramsPM_DATE='+j.to,
           b=location.origin+'/xmlpserver'+REPORT+'?_xpf=&_xdo='+encodeURIComponent(REPORT),
-          urls=[b+'&_xpt=1&_xmode=4'+p+'&_xf=pdf&_xautorun=true',b+'&_xpt=0&_xmode=4'+p+'&_xf=pdf&_xautorun=true'],last='',k,n,i,r,r2,links,tt;
+          urls=[b+'&_xpt=1&_xmode=4'+p+'&_xf=pdf&_xautorun=true',b+'&_xpt=0&_xmode=4'+p+'&_xf=pdf&_xautorun=true'],last='',web=false,k,n,i,r,r2,links,tt;
       for(k=0;k<urls.length;k++){
         for(n=0;n<2;n++){
           r=await get(urls[k]);
@@ -201,22 +201,79 @@
           links=inner(r);
           for(i=0;i<links.length;i++){r2=await get(links[i]);if(r2.pdf)return r2}
           tt=((r.html||'').match(/<title[^>]*>\s*([^<]{1,80})/i)||[])[1];
-          last='BI ตอบเป็นหน้าเว็บ ไม่ใช่ไฟล์ PDF (HTTP '+r.status+(tt?', '+tt.trim():'')+')';break}
+          last='BI ตอบเป็นหน้าเว็บ ไม่ใช่ไฟล์ PDF (HTTP '+r.status+(tt?', '+tt.trim():'')+')';web=true;break}
       }
-      return{err:last||'ไม่ได้ไฟล์ PDF'}}
+      return{err:last||'ไม่ได้ไฟล์ PDF',soap:web}}   /* soap: BI answered with a web page (not down, not the login page) = the address route does not give the file here: the Web Service route (below) is the one the Excel helper used */
+    /* The Web Service route, exactly what stock-movement.ps1 sent: runReport on /xmlpserver/services/v2/ReportService with the user's BI name + password in the message and the
+       parameters PM_LOC / PM_ITEM / PM_FROM_DATE / PM_DATE (dd-MM-yyyy); the PDF comes back as base64 in <reportBytes>. Same address as this page, so the browser allows it (it is
+       not possible from the Shelf-Life page itself: BI does not let other sites read its answers). The password is typed by the person into the blue box, kept only in this
+       function's memory, sent to BI only, and tried ONCE per job (a wrong one is not repeated, so the BI account does not get locked). */
+    async function soap(j,item,c){
+      var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')},
+          pv=function(n,v){return '<v:item><v:name>'+n+'</v:name><v:values><v:item>'+esc(v)+'</v:item></v:values></v:item>'},
+          env='<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:v="http://xmlns.oracle.com/oxp/service/v2"><s:Body><v:runReport><v:reportRequest>'+
+            '<v:attributeFormat>pdf</v:attributeFormat><v:attributeLocale>en-US</v:attributeLocale><v:byPassCache>true</v:byPassCache><v:flattenXML>false</v:flattenXML>'+
+            '<v:parameterNameValues><v:listOfParamNameValues>'+pv('PM_LOC',j.store)+pv('PM_ITEM',item)+pv('PM_FROM_DATE',j.from)+pv('PM_DATE',j.to)+'</v:listOfParamNameValues></v:parameterNameValues>'+
+            '<v:reportAbsolutePath>'+REPORT+'</v:reportAbsolutePath><v:sizeOfDataChunkDownload>-1</v:sizeOfDataChunkDownload></v:reportRequest>'+
+            '<v:userID>'+esc(c.u)+'</v:userID><v:password>'+esc(c.p)+'</v:password></v:runReport></s:Body></s:Envelope>',
+          ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},240000),r,t='',m,bin,a,i,f;
+      try{
+        r=await fetch(location.origin+'/xmlpserver/services/v2/ReportService',{method:'POST',credentials:'omit',cache:'no-store',signal:ctl.signal,headers:{'Content-Type':'text/xml; charset=utf-8','SOAPAction':'""'},body:env});
+        t=await r.text()}
+      catch(e){return{err:e&&e.name==='AbortError'?'BI ไม่ตอบภายใน 4 นาที':'ติดต่อ Web Service ของ BI ไม่ได้ ('+String(e&&e.message||e)+')'}}
+      finally{clearTimeout(tm)}
+      m=t.match(/<(?:[\w-]+:)?reportBytes[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?reportBytes>/);
+      if(m){
+        try{bin=atob(m[1].replace(/\s+/g,''))}catch(e){return{err:'Web Service ส่งข้อมูลที่อ่านไม่ได้'}}
+        a=new Uint8Array(bin.length);for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+        if(a.length>100&&a[0]===0x25&&a[1]===0x50&&a[2]===0x44&&a[3]===0x46)return{pdf:a.buffer};
+        return{err:'Web Service ไม่ได้ส่งไฟล์ PDF (ไม่มีข้อมูลของ Item นี้หรือรายงานว่าง)'}}
+      f=((t.match(/<faultstring[^>]*>([\s\S]*?)<\/faultstring>/)||[])[1]||'').replace(/<[^>]*>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,160);
+      return{err:'Web Service ตอบ HTTP '+r.status+(f?' · '+f:''),auth:r.status===401||r.status===403||/password|authenticat|logon|log on|login|credential|user ?id|unauthor|access denied|not authori/i.test(f)}}
+    /* the blue box asks for the name + password (the browser's own password manager may offer the saved BI login); resolves {u,p}, or null when the person presses ข้าม */
+    function askCred(j,n){
+      return new Promise(function(resolve){
+        post({id:j.id,state:'cred'});
+        show('Shelf-Life · ดึงด้วย Web Service ของ BI (วิธีเดียวกับไฟล์ Excel)',['BI ไม่ส่งไฟล์ PDF ให้ตามที่อยู่เว็บ ('+n+' รายการ) — ใส่ชื่อผู้ใช้และรหัสผ่าน BI ของคุณเอง','ส่งไปที่ BI อย่างเดียว (หน้า Shelf-Life ไม่เห็น) · ไม่ถูกเก็บ · ลองครั้งเดียว กันบัญชี BI ถูกล็อก'],'#0b3d6e');
+        function field(type,ph){var e=document.createElement('input');e.type=type;e.placeholder=ph;e.setAttribute('data-slm','1');e.autocomplete=type==='password'?'current-password':'username';
+          e.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 8px;border:0;border-radius:6px;font:13px Tahoma,sans-serif;color:#000;background:#fff';return e}
+        function button(txt,bg){var b=document.createElement('button');b.type='button';b.textContent=txt;b.style.cssText='margin:8px 8px 0 0;padding:6px 14px;border:0;border-radius:6px;font:700 13px Tahoma,sans-serif;cursor:pointer;color:#fff;background:'+bg;return b}
+        var u=field('text','ชื่อผู้ใช้ BI'),p=field('password','รหัสผ่าน BI'),go=button('ดึงรายงาน','#1f7a45'),no=button('ข้าม','#6b7280'),err=document.createElement('div');
+        err.style.cssText='margin-top:6px;color:#ffd7d7';
+        function fin(v){u.value='';p.value='';resolve(v)}
+        go.onclick=function(){var a=u.value.trim(),b=p.value;if(!a||!b){err.textContent=!a?'ยังไม่ได้ใส่ชื่อผู้ใช้':'ยังไม่ได้ใส่รหัสผ่าน';return}fin({u:a,p:b})};
+        no.onclick=function(){fin(null)};
+        p.onkeydown=u.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go.onclick()}};
+        box.appendChild(u);box.appendChild(p);box.appendChild(err);box.appendChild(go);box.appendChild(no);
+        try{u.focus()}catch(e){}})}
     async function run(j){
       if(!j.fail)j.fail=[];
-      var st={},todo=j.items.filter(function(x){return j.got.indexOf(x.slot)<0&&j.fail.indexOf(x.slot)<0}),need=[],got,all,at=0;
+      var st={},todo=j.items.filter(function(x){return j.got.indexOf(x.slot)<0&&j.fail.indexOf(x.slot)<0}),need=[],alt=[],got,all,at=0;
       j.items.forEach(function(x){st[x.slot]=j.got.indexOf(x.slot)>=0?'ได้แล้ว':j.fail.indexOf(x.slot)>=0?'ไม่สำเร็จ':'รอคิว'});
       function paint(head,bg){show(head,j.items.map(function(x){return 'M'+x.slot+' · Item '+x.item+' : '+st[x.slot]}),bg)}
+      function gotIt(x,r,t0){j.got.push(x.slot);keep(j);st[x.slot]='ได้แล้ว ('+Math.round((Date.now()-t0)/1000)+' วินาที)';post({id:j.id,state:'ok',slot:x.slot,item:x.item,ms:Date.now()-t0,pdf:r.pdf},[r.pdf])}
+      function failed(x,msg){j.fail.push(x.slot);keep(j);st[x.slot]='ไม่สำเร็จ: '+msg;post({id:j.id,state:'err',slot:x.slot,item:x.item,msg:msg})}
       paint('Shelf-Life · ดึงรายงาน Movement 14 วัน (สาขา '+j.store+', '+j.from+' ถึง '+j.to+')');
       await Promise.all(todo.map(async function(x){
         post({id:j.id,state:'start',slot:x.slot,item:x.item});st[x.slot]='กำลังดึง…';paint('Shelf-Life · กำลังดึงรายงาน…');
         var t0=Date.now(),r=await one(j,x.item);
-        if(r.pdf){j.got.push(x.slot);keep(j);st[x.slot]='ได้แล้ว ('+Math.round((Date.now()-t0)/1000)+' วินาที)';post({id:j.id,state:'ok',slot:x.slot,item:x.item,ms:Date.now()-t0,pdf:r.pdf},[r.pdf])}
+        if(r.pdf)gotIt(x,r,t0);
         else if(r.login){need.push(x);st[x.slot]='ต้องเข้าระบบ BI ก่อน'}
-        else{j.fail.push(x.slot);keep(j);st[x.slot]='ไม่สำเร็จ: '+r.err;post({id:j.id,state:'err',slot:x.slot,item:x.item,msg:r.err})}
+        else if(r.soap){alt.push({x:x,err:r.err});st[x.slot]='รออีกวิธี (Web Service)'}
+        else failed(x,r.err);
         paint('Shelf-Life · กำลังดึงรายงาน…')}));
+      /* the Web Service route for the Items BI would not hand over as a file (only when no sign-in is pending: that one reloads this page first and the job carries on after it) */
+      if(alt.length&&!need.length){
+        var c=await askCred(j,alt.length),k,e,t1,r,bad=false;
+        for(k=0;k<alt.length;k++){
+          e=alt[k];
+          if(!c){failed(e.x,e.err+' · ข้ามวิธี Web Service');continue}
+          if(bad){failed(e.x,e.err+' · Web Service: รหัสผ่านไม่ผ่าน (ไม่ลองซ้ำ กันบัญชี BI ถูกล็อก)');continue}
+          post({id:j.id,state:'start',slot:e.x.slot,item:e.x.item});st[e.x.slot]='กำลังดึง (Web Service)…';paint('Shelf-Life · กำลังดึงด้วย Web Service…','#0b3d6e');
+          t1=Date.now();r=await soap(j,e.x.item,c);
+          if(r.pdf)gotIt(e.x,r,t1);else{if(r.auth)bad=true;failed(e.x,e.err+' · Web Service: '+r.err)}
+          paint('Shelf-Life · กำลังดึงด้วย Web Service…','#0b3d6e')}
+        c=null}
       if(need.length){
         try{at=+sessionStorage.getItem(LOGIN)||0}catch(e){}
         if(Date.now()-at>60000){ /* BI's session ran out: go to BI's own login page (at most once a minute); after the person signs in there the job carries on */
@@ -237,7 +294,7 @@
         if(window.__slmBm&&!noJob){noJob=true;show('Shelf-Life · Adjust_Movement Stock',['ไม่พบงานดึงรายงานในหน้านี้','กด ค้นหาทั้งหมด ในแท็บ Adjust_Movement Stock ของ Shelf-Life ก่อน (ถ้าเพิ่งเข้าระบบ BI ให้กด ค้นหาทั้งหมด อีกครั้ง แล้วกดปุ่ม Favorites นี้อีกที)'],'#555')}
         return}
       if(!window.opener){show('Shelf-Life · Adjust_Movement Stock',['เปิดหน้าต่างนี้จากปุ่ม ค้นหาทั้งหมด ในแท็บ Adjust_Movement Stock ของ Shelf-Life Monitor'],'#555');return}
-      post({id:j.id,state:'hello',ver:'1.8'});
+      post({id:j.id,state:'hello',ver:'1.9'});
       if(pwShown()){loginWait=true;sawPw=true;post({id:j.id,state:'login'});
         show('Shelf-Life · Adjust_Movement Stock',['เข้าระบบ BI Publisher ในหน้านี้ก่อน (พิมพ์ชื่อผู้ใช้และรหัสผ่านเอง)','เข้าแล้วจะดึงรายงานต่อให้เอง '+j.items.length+' รายการ'],'#8a5a00');return}
       loginWait=false;busy=true;

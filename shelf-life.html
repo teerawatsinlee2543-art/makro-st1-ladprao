@@ -1714,6 +1714,7 @@ table.adj-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:14px
         <p class="muted small"><b>วิธี B · ไม่ติดตั้งอะไร (กดปุ่ม 1 ครั้งทุกครั้งที่ค้นหา):</b> ทำปุ่มครั้งเดียว: ① กด <b>Ctrl+Shift+B</b> ให้แถบ Favorites โชว์ ② ลากปุ่มเขียวนี้ไปวางบนแถบ → <a id="adjBm" class="adj-bmbtn" href="#" draggable="true" title="ลากไปวางที่แถบ Favorites (ไม่ต้องกดที่นี่)">Shelf-Life BI</a> <button type="button" class="btn sm" id="adjBmCopy" title="ถ้าลากไม่ได้: คัดลอกโค้ด แล้วสร้าง Favorite ใหม่ ใส่โค้ดนี้ในช่องที่อยู่ (URL)">คัดลอกโค้ดปุ่ม</button></p>
         <p class="muted small">ใช้งานวิธี B: กด <b>ค้นหาทั้งหมด</b> → แท็บ BI เปิดขึ้น (ถ้า BI ขอเข้าระบบ ให้เข้าระบบในแท็บนั้นก่อน) → กดปุ่ม <b>Shelf-Life BI</b> บนแถบ Favorites <b>1 ครั้งในแท็บ BI</b> → รูป ชื่อ และ COM เข้าช่องเอง แล้วแท็บ BI ปิดเอง</p>
       </div>
+      <p class="muted small">ถ้า BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ สคริปต์ในหน้า BI จะขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน แล้วดึงด้วย Web Service ของ BI แบบเดียวกับไฟล์ Excel เดิม (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ ลองครั้งเดียวกันบัญชีถูกล็อก)</p>
     </div>
   </div>
   <div class="card adj-sheet"><h3>Adjust_Daily_StockMovement_Store</h3><div class="adj-grid" id="adjGrid"></div></div>
@@ -7364,6 +7365,10 @@ async function adjOnMsg(d){
   j.last=Date.now();
   if(d.state==='hello'){if(!j.hello){j.hello=Date.now();j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.msg===ADJ_WAITMSG){s.msg='';adjPaint(n)}});if(!j.login)adjStat('run',`หน้าต่าง BI พร้อมแล้ว · กำลังดึงรายงาน ${j.left.size} รายการ…`)}return}
   if(d.state==='login'){j.hello=j.hello||Date.now();j.login=1;adjStat('warn','หน้าต่าง BI ขอให้เข้าระบบ: พิมพ์ชื่อผู้ใช้และรหัสผ่าน BI ในหน้าต่างนั้นเอง (หน้านี้ไม่เห็นรหัส) — เข้าระบบแล้วรายงานจะดึงต่อให้เอง');try{j.win.focus()}catch(e){}return}
+  if(d.state==='cred'){ /* the BI window could not get the files as web addresses: it asks for the BI name + password to use BI's Web Service like the Excel helper did */
+    j.hello=j.hello||Date.now();j.login=1;j.t={};
+    j.left.forEach(n=>{const s=ADJ.s[n-1];if(s.st==='run'){s.msg='รอใส่รหัสผ่าน BI ในหน้าต่าง BI (Web Service)';adjPaint(n)}});
+    adjStat('warn','BI ไม่ส่งไฟล์ PDF ตามที่อยู่เว็บ — หน้าต่าง BI ขอชื่อผู้ใช้และรหัสผ่าน BI ในกล่องสีน้ำเงิน เพื่อดึงด้วย Web Service แบบเดียวกับไฟล์ Excel (ส่งไปที่ BI อย่างเดียว หน้านี้ไม่เห็น ไม่ถูกเก็บ) · ใส่แล้วกด ดึงรายงาน');try{j.win.focus()}catch(e){}return}
   if(d.state==='done'){j.done=1;return}
   const n=+d.slot;if(!(n>=1&&n<=ADJ_N)||!j.left.has(n)||j.doing.has(n))return;const s=ADJ.s[n-1];
   if(String(d.item)!==s.item){j.left.delete(n);return} /* that box got another Item while its report was on the way */
