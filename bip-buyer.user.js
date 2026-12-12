@@ -279,7 +279,7 @@
         if(Date.now()-at>60000){ /* BI's session ran out: go to BI's own login page (at most once a minute); after the person signs in there the job carries on */
           try{sessionStorage.setItem(LOGIN,String(Date.now()))}catch(e){}
           post({id:j.id,state:'login'});paint('Shelf-Life · เข้าระบบ BI ก่อน (พิมพ์ชื่อผู้ใช้และรหัสผ่านในหน้า BI เอง) แล้วรายงานจะดึงต่อเอง','#8a5a00');
-          location.href=location.origin+'/xmlpserver/';return}
+          location.href=location.origin+'/xmlpserver'+REPORT;return}
         /* BI asks for a login again right after one: stop here instead of going round in circles */
         need.forEach(function(x){j.fail.push(x.slot);st[x.slot]='BI ยังขอให้เข้าระบบ';post({id:j.id,state:'err',slot:x.slot,item:x.item,msg:'BI ยังขอให้เข้าระบบ — เข้าระบบ BI ในหน้าต่าง BI ให้เรียบร้อย แล้วกด ดึง อีกครั้ง'})})}
       try{sessionStorage.setItem(DONE,j.id);sessionStorage.removeItem(KEY)}catch(e){}

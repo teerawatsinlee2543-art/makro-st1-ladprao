@@ -4214,7 +4214,7 @@ const ocV=h=>{const i=String(h).indexOf(' · ');return i<0?`<span class="oc-a">$
 const STOCK_URLS=['https://ssmobile.siammakro.co.th/login.html','http://bip-app.siammakro.co.th:9714/xmlpserver/Guest/Reports/ItemEnquiry/ItemEnquiryReport.xdo?STORE_ID=1&_xpt=&_xl=en_US&STOREID=1&_xpf=&Store_Timezone=Asia%2FBangkok&ITEMID={item}&_xf=html'];
 /* Daily_StockMovement_Store_14_Days (BIP report on the RA server): opened by the "Stock Movement 14 วัน" button of the Buyer ID block, in its own popup window like the two above, with this Item No and store 1 passed as the report's parameters so it runs by itself.
    The report does not take the Item from its address (it showed the Item box empty), so the Item No. also goes after the # ("#slm=146408"): the Tampermonkey script bip-buyer.user.js (v1.2, also matches this server) reads it there, picks ST 1, types the Item No. and presses Apply. Without that script the window opens empty and the Item No. is on the clipboard. */
-STOCK_URLS[2]='http://raadw-app.siammakro.co.th:7777/xmlpserver/Makro_RA_Report/StoreOperationManagement/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo?STORE_ID=1&STOREID=1&ITEMID={item}&ITEM_ID={item}&_xpt=&_xl=en_US&_xpf=&_xf=html#slm={item}';
+STOCK_URLS[2]='http://raadw-app.siammakro.co.th:7777/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo?STORE_ID=1&STOREID=1&ITEMID={item}&ITEM_ID={item}&_xpt=&_xl=en_US&_xpf=&_xf=html#slm={item}';
 const STOCK_LABELS=['Item lookup','Item Enquiry (BIP)','Stock Movement 14 วัน'];
 function stkMove(no,btn){
   no=String(no||'');const url=STOCK_URLS[2].replace(/\{item\}/g,encodeURIComponent(no));
@@ -7108,6 +7108,7 @@ $('#tiles').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;tileFilte
    Without that script (or with an older one): save the report as PDF in BI and drop the file on its box, or use the PDF button of the row. Everything stays in this browser (localStorage + IndexedDB slm-adj). */
 const ADJ_N=4,ADJ_DAYS=14,ADJ_KEY='shelfLifeMonitor.adj',ADJ_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ADJ_RA=(()=>{try{return new URL(STOCK_URLS[2]).origin}catch(e){return'http://raadw-app.siammakro.co.th:7777'}})(); /* the RA BI server of the "Stock Movement 14 วัน" button */
+const ADJ_BI_PATH='/xmlpserver/Makro_RA_Report/StoreOperation/DailyStockMovementStore14Days/Daily_StockMovement_Store_14_Days.xdo'; /* the report's own address (the person's own words: this one): the BI window opens on it, the job goes after the # */
 const ADJ_STORE=(String(STOCK_URLS[2]).match(/[?&]STORE_ID=0*(\d{1,4})(?!\d)/)||[])[1]||'1';           /* this site's store, from the same link */
 const adjBlank=()=>({item:'',name:'',com:'',comAuto:'',cnt:'',by:'',st:'',msg:'',rep:null});
 let ADJ=adjLoad(),adjPng=Array(ADJ_N).fill(''),adjJob=null,adjBuilt=false,adjPicsP=null,adjPickN=0,adjTo='';
@@ -7320,7 +7321,7 @@ function adjFetch(list){
     adjEnd('หน้าต่าง BI ถูกปิดก่อนดึงเสร็จ')}
   list=list.filter(n=>ADJ.s[n-1]&&ADJ.s[n-1].item);if(!list.length)return;
   const to=adjToDate(),from=new Date(to.getFullYear(),to.getMonth(),to.getDate()-ADJ_DAYS),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const url=`${ADJ_RA}/xmlpserver/#slmadj=${[id,ADJ_STORE,adjDmy(from),adjDmy(to),list.map(n=>n+':'+ADJ.s[n-1].item).join(',')].join('|')}`;
+  const url=`${ADJ_RA}${ADJ_BI_PATH}#slmadj=${[id,ADJ_STORE,adjDmy(from),adjDmy(to),list.map(n=>n+':'+ADJ.s[n-1].item).join(',')].join('|')}`;
   let w=null;const bm=adjBmOn();
   try{const sw=screen.availWidth||1280,sh=screen.availHeight||800,W=Math.min(880,sw-40),H=Math.min(680,sh-60);
     /* Favorites mode: a normal tab (no feature list), so the Favorites bar is there for the button */
